@@ -1,0 +1,11 @@
+id: collision.ccd.aabb-plane-3d
+title: Moving AABB vs plane
+track: concepts
+requires:
+- collision.plane-aabb
+- collision.ccd.aabb-aabb-3d
+teaches:
+- projected radius over time
+sources:
+- IGME-RIT/physics-AABB-Plane3D-Dynamic-VisualStudio
+status: todo

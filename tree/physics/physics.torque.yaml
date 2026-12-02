@@ -1,0 +1,13 @@
+id: physics.torque
+title: Torque and angular acceleration
+track: concepts
+requires:
+- physics.forces
+teaches:
+- torque
+- moment of inertia
+- angular velocity and acceleration
+sources:
+- IGME-RIT/physics-torqueAngularAcceleration-VisualStudio
+- IGME-RIT/physics-kinematics-basic-angular
+status: todo

@@ -1,0 +1,11 @@
+id: collision.sphere-obb-3d
+title: Sphere vs OBB
+track: concepts
+requires:
+- collision.sphere-aabb-3d
+- collision.point-obb
+teaches:
+- clamp in the box's frame, 3D
+sources:
+- IGME-RIT/physics-sphere-OBB3D-VisualStudio
+status: todo

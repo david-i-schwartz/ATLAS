@@ -1,0 +1,11 @@
+id: collision.line-obb-2d
+title: Line vs OBB, 2D
+track: concepts
+requires:
+- collision.line-aabb-2d
+- collision.point-obb
+teaches:
+- slab test in the box's frame
+sources:
+- IGME-RIT/physics-LineOBB-VisualStudio
+status: todo

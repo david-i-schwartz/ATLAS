@@ -1,0 +1,11 @@
+id: physics.friction.rolling-resistance-3d
+title: Rolling resistance, 3D
+track: concepts
+requires:
+- physics.friction.rolling-3d
+teaches:
+- rolling to a stop
+sources:
+- IGME-RIT/physics-3D-RollingResistance-VisualStudio
+status: todo
+note: 'Index: builds upon Rolling Friction 3D.'

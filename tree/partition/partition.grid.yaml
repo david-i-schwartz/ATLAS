@@ -1,0 +1,11 @@
+id: partition.grid
+title: Uniform grid broad phase
+track: concepts
+requires:
+- collision.aabb-aabb-2d
+teaches:
+- hash a position to a cell
+- test only neighbouring cells
+sources: []
+status: todo
+note: No original; course/igme309/23_broadphase and igme/quadtree.h.

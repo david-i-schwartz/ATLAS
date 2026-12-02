@@ -1,0 +1,11 @@
+id: collision.ccd.circle-triangle-2d
+title: Moving circle vs triangle
+track: concepts
+requires:
+- collision.ccd.segment-circle-2d
+- collision.point-triangle-2d
+teaches:
+- sweep against three edges
+sources:
+- IGME-RIT/physics-circle-Triangle2D-VisualStudio
+status: todo

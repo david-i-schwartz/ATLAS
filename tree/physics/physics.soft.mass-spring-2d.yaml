@@ -1,0 +1,12 @@
+id: physics.soft.mass-spring-2d
+title: Mass-spring soft body, 2D
+track: concepts
+requires:
+- physics.soft.mass-spring-1d
+teaches:
+- a grid of masses
+- structural and shear springs
+sources:
+- IGME-RIT/physics-massSpring-2D-VisualStudio
+- IGME-RIT/physics-massSpring-2DFast-VisualStudio
+status: todo

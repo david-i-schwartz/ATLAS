@@ -1,0 +1,10 @@
+id: physics.friction.rolling-resistance-2d
+title: Rolling resistance, 2D
+track: concepts
+requires:
+- physics.friction.rolling-2d
+teaches:
+- rolling resistance as an angular impulse
+sources:
+- IGME-RIT/physics-rollingResistance2D-VisualStudio
+status: todo

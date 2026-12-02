@@ -1,0 +1,11 @@
+id: partition.octree
+title: Octree
+track: concepts
+requires:
+- partition.quadtree
+- collision.aabb-aabb-3d
+teaches:
+- eight children per node
+sources:
+- IGME-RIT/graphics-glfw-octTree
+status: todo

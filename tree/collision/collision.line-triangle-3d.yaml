@@ -1,0 +1,12 @@
+id: collision.line-triangle-3d
+title: Line and segment vs triangle
+track: concepts
+requires:
+- collision.point-triangle-2d
+- collision.point-plane
+teaches:
+- ray-plane then point-in-triangle
+sources:
+- IGME-RIT/physics-Line-Triangle3D-VisualStudio
+- IGME-RIT/physics-lineSegment-Triangle3D-VisualStudio
+status: todo

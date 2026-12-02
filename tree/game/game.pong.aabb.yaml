@@ -1,0 +1,11 @@
+id: game.pong.aabb
+title: Pong with AABB collision
+track: concepts
+requires:
+- collision.aabb-aabb-2d
+- physics.velocity-acceleration
+teaches:
+- a whole game on one test
+sources:
+- IGME-RIT/pong-basic
+status: todo

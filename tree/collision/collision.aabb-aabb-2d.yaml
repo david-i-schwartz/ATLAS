@@ -1,0 +1,10 @@
+id: collision.aabb-aabb-2d
+title: AABB vs AABB, 2D
+track: concepts
+requires:
+- collision.point-aabb
+teaches:
+- overlap on every axis
+sources:
+- IGME-RIT/physics-AABB2D-VisualStudio
+status: todo

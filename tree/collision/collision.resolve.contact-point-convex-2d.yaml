@@ -1,0 +1,10 @@
+id: collision.resolve.contact-point-convex-2d
+title: Point of collision, convex polygons
+track: concepts
+requires:
+- collision.resolve.decouple-convex-2d
+teaches:
+- deepest vertex and clipping
+sources:
+- IGME-RIT/physics-determiningCollisionPoint-ConvexHull-2D-VisualStudio
+status: todo

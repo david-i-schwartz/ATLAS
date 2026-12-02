@@ -1,0 +1,10 @@
+id: collision.resolve.mtv-circle-2d
+title: Minimum translation vector, circles
+track: concepts
+requires:
+- collision.circle-circle-2d
+teaches:
+- direction and depth of least separation
+sources:
+- IGME-RIT/physics-minimumTranslationVector-Circle-2D-VisualStudio
+status: todo

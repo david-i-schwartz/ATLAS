@@ -1,0 +1,11 @@
+id: physics.drag-3d
+title: Drag, 3D
+track: concepts
+requires:
+- physics.drag-2d
+teaches:
+- efficient vs accurate drag
+sources:
+- IGME-RIT/physics-drag-3D-Efficient-VisualStudio
+- IGME-RIT/physics-drag-3D-Accurate-VisualStudio
+status: todo

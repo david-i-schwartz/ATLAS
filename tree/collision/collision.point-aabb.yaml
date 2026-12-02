@@ -1,0 +1,10 @@
+id: collision.point-aabb
+title: Point vs AABB
+track: concepts
+requires:
+- math.vectors
+teaches:
+- interval tests per axis
+sources:
+- IGME-RIT/physics-pointAABB-VisualStudio
+status: todo

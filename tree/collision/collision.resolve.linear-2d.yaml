@@ -1,0 +1,14 @@
+id: collision.resolve.linear-2d
+title: Linear collision response, circles
+track: concepts
+requires:
+- collision.resolve.contact-point-circle-2d
+- physics.forces
+teaches:
+- impulse
+- restitution
+- conservation of momentum
+sources:
+- IGME-RIT/physics-collisionResponse-2D-Linear-VisualStudio
+status: todo
+note: course/igme309/21_collision_response.

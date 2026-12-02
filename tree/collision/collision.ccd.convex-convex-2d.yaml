@@ -1,0 +1,11 @@
+id: collision.ccd.convex-convex-2d
+title: Continuous convex vs convex, 2D
+track: concepts
+requires:
+- collision.sat.2d-obb
+- collision.ccd.aabb-aabb-2d
+teaches:
+- conservative advancement or swept SAT
+sources:
+- IGME-RIT/physics-convexPolygon-ConvexPolygon2D-VisualStudio
+status: todo

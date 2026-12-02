@@ -1,0 +1,11 @@
+id: physics.integration.euler-angular
+title: Explicit Euler, angular
+track: concepts
+requires:
+- physics.torque
+- physics.integration.euler-linear
+teaches:
+- angular Euler update
+sources:
+- IGME-RIT/physics-firstOrderNewton-EulerAngular-VisualStudio
+status: todo

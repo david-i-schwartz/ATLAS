@@ -1,0 +1,11 @@
+id: collision.circle-obb-2d
+title: Circle vs OBB
+track: concepts
+requires:
+- collision.circle-aabb-2d
+- collision.point-obb
+teaches:
+- clamp in the box's frame
+sources:
+- IGME-RIT/physics-circle-OBB2D-VisualStudio
+status: todo

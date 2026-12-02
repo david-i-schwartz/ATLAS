@@ -1,0 +1,10 @@
+id: collision.plane-sphere
+title: Plane vs sphere
+track: concepts
+requires:
+- collision.point-plane
+teaches:
+- distance against radius
+sources:
+- IGME-RIT/physics-planesphere-VisualStudio
+status: todo

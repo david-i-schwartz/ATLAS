@@ -1,0 +1,11 @@
+id: collision.resolve.convex-3d
+title: Collision resolution, convex hulls
+track: concepts
+requires:
+- collision.resolve.contact-point-convex-3d
+- collision.resolve.linear-angular-2d
+teaches:
+- detect, find the contact, resolve, in 3D
+sources:
+- IGME-RIT/physics-3D-ConvexHullCollisionResolution-VisualStudio
+status: todo

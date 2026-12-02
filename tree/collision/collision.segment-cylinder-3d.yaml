@@ -1,0 +1,10 @@
+id: collision.segment-cylinder-3d
+title: Segment vs cylinder
+track: concepts
+requires:
+- collision.sphere-segment-3d
+teaches:
+- an inefficient method, kept for contrast
+sources:
+- IGME-RIT/physics-lineSeg-Cylinder-3D-VisualStudio
+status: todo

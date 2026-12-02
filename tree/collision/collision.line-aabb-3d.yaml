@@ -1,0 +1,11 @@
+id: collision.line-aabb-3d
+title: Line and segment vs AABB, 3D
+track: concepts
+requires:
+- collision.line-aabb-2d
+teaches:
+- slab test with three slabs
+sources:
+- IGME-RIT/physics-AABB-Line-3D-VisualStudio
+- IGME-RIT/physics-AABB-LineSegment-3D-VisualStudio
+status: todo

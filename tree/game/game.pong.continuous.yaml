@@ -1,0 +1,12 @@
+id: game.pong.continuous
+title: Pong with continuous AABB
+track: concepts
+requires:
+- game.pong.aabb
+- collision.ccd.aabb-aabb-2d
+teaches:
+- no tunnelling at high ball speed
+sources:
+- IGME-RIT/pong-basic-AABB-continuous
+status: todo
+note: The index link to this repo is malformed; the repo exists.

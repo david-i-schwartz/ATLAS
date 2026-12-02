@@ -1,0 +1,11 @@
+id: collision.resolve.contact-point-convex-3d
+title: Point of collision, convex hulls
+track: concepts
+requires:
+- collision.resolve.mtv-convex-3d
+teaches:
+- contact after decoupling in 3D
+sources:
+- IGME-RIT/physics-3D-ConvexHullPointofCollision-VisualStudio
+status: todo
+note: 'Index: builds on SAT MTV 3D.'

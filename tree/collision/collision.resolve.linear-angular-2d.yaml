@@ -1,0 +1,13 @@
+id: collision.resolve.linear-angular-2d
+title: Linear and angular response, 2D
+track: concepts
+requires:
+- collision.resolve.contact-point-convex-2d
+- collision.resolve.linear-2d
+- physics.torque
+teaches:
+- impulse with a lever arm
+- angular velocity change
+sources:
+- IGME-RIT/physics-collisionResponse-2D-LinearAndAngular-VisualStudio
+status: todo

@@ -1,0 +1,11 @@
+id: physics.integration.verlet
+title: Velocity Verlet
+track: concepts
+requires:
+- physics.integration.euler-linear
+teaches:
+- position-only recurrence
+- symplectic behaviour
+sources:
+- IGME-RIT/physics-velocity-Verlet-VisualStudio
+status: todo

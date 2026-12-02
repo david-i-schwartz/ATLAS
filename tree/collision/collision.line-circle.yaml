@@ -1,0 +1,14 @@
+id: collision.line-circle
+title: Line and segment vs circle
+track: concepts
+requires:
+- collision.point-sphere
+teaches:
+- closest point on a line
+- clamping to a segment
+sources:
+- IGME-RIT/physics-linecircle-VisualStudio
+- IGME-RIT/physics-lineSegCircle-VisualStudio
+- IGME-RIT/physics-sphere-lineSeg-3D-Inefficient-VisualStudio
+status: todo
+note: Line, segment, and an inefficient 3D variant kept for contrast.

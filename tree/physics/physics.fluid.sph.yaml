@@ -1,0 +1,14 @@
+id: physics.fluid.sph
+title: Smoothed particle hydrodynamics
+track: concepts
+requires:
+- physics.spring-damping
+- physics.drag-2d
+teaches:
+- kernels
+- density and pressure per particle
+sources:
+- IGME-RIT/graphics-glfw-fluid-SPH-VisualStudio
+- IGME-RIT/Physics-SPH-WIP
+status: todo
+note: Physics-SPH-WIP is unfinished and not linked from the index docs.

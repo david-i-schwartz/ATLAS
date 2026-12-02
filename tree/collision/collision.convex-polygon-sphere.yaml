@@ -1,0 +1,11 @@
+id: collision.convex-polygon-sphere
+title: Convex polygon vs sphere
+track: concepts
+requires:
+- collision.point-convex-polygon-2d
+- collision.plane-sphere
+teaches:
+- closest feature of a polygon
+sources:
+- IGME-RIT/physics-convexPolygonSphere-VisualStudio
+status: todo

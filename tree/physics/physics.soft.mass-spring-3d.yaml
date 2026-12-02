@@ -1,0 +1,10 @@
+id: physics.soft.mass-spring-3d
+title: Mass-spring soft body, 3D
+track: concepts
+requires:
+- physics.soft.mass-spring-2d
+teaches:
+- a 3D lattice
+sources:
+- IGME-RIT/physics-massSpring-3D-VisualStudio
+status: todo

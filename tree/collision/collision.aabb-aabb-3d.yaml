@@ -1,0 +1,10 @@
+id: collision.aabb-aabb-3d
+title: AABB vs AABB, 3D
+track: concepts
+requires:
+- collision.aabb-aabb-2d
+teaches:
+- the same test with a third axis
+sources:
+- IGME-RIT/physics-AABB3D-VisualStudio
+status: todo

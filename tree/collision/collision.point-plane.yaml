@@ -1,0 +1,10 @@
+id: collision.point-plane
+title: Point vs plane
+track: concepts
+requires:
+- math.vectors
+teaches:
+- signed distance to a plane
+sources:
+- IGME-RIT/physics-pointPlane-VisualStudio
+status: todo

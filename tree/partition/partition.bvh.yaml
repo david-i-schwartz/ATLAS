@@ -1,0 +1,10 @@
+id: partition.bvh
+title: Bounding volume hierarchy
+track: concepts
+requires:
+- partition.octree
+teaches:
+- a tree of bounding boxes over objects, not space
+sources: []
+status: todo
+note: 'Gap: no original.'

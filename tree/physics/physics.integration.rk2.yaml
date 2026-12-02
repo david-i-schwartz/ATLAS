@@ -1,0 +1,12 @@
+id: physics.integration.rk2
+title: Runge-Kutta 2
+track: concepts
+requires:
+- physics.integration.euler-linear
+teaches:
+- midpoint method
+- error order
+sources:
+- IGME-RIT/physics-RK2-Integrator-VisualStudio
+status: todo
+note: 'The index moved RK2 to the extras doc: not recommended for game updates. Keep as a stepping stone to RK4.'

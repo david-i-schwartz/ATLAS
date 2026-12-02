@@ -1,0 +1,12 @@
+id: collision.plane-aabb
+title: Plane vs AABB and OBB
+track: concepts
+requires:
+- collision.point-plane
+- collision.point-obb
+teaches:
+- projected radius of a box onto the normal
+sources:
+- IGME-RIT/physics-planeAABB-VisualStudio
+- IGME-RIT/physics-planeOBB-VisualStudio
+status: todo

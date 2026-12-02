@@ -1,0 +1,11 @@
+id: physics.friction.angular-3d
+title: Angular friction, 3D
+track: concepts
+requires:
+- physics.friction.3d
+teaches:
+- angular friction in 3D
+sources:
+- IGME-RIT/physics-3D-AngularFriction-VisualStudio
+status: todo
+note: 'Index: builds upon Friction 3D.'

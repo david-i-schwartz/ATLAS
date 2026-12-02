@@ -1,0 +1,11 @@
+id: physics.joints
+title: Joints and constraints
+track: concepts
+requires:
+- collision.resolve.simultaneous-resting
+teaches:
+- distance and hinge constraints
+- constraint solvers
+sources: []
+status: todo
+note: 'Gap: no original.'

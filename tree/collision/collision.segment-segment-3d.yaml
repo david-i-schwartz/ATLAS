@@ -1,0 +1,10 @@
+id: collision.segment-segment-3d
+title: Segment vs segment, 3D
+track: concepts
+requires:
+- collision.segment-segment-2d
+teaches:
+- closest points between skew lines
+sources:
+- IGME-RIT/physics-lineSeg-lineSeg-3D-VisualStudio
+status: todo

@@ -1,0 +1,11 @@
+id: physics.lagrangian.mass-spring
+title: 'Lagrangian dynamics: mass-spring'
+track: concepts
+requires:
+- physics.lagrangian.pendulum
+- physics.spring
+teaches:
+- generalized forces for a system
+sources:
+- IGME-RIT/physics-massSpring-Lagrangian-tutorial
+status: todo

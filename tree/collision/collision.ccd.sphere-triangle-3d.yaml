@@ -1,0 +1,11 @@
+id: collision.ccd.sphere-triangle-3d
+title: Moving sphere vs triangle
+track: concepts
+requires:
+- collision.sphere-triangle-3d
+- collision.ccd.sphere-plane-3d
+teaches:
+- sweep against face, edges and vertices
+sources:
+- IGME-RIT/physics-sphere-triangle-3D-VisualStudio
+status: todo

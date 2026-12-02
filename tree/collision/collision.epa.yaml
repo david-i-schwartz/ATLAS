@@ -1,0 +1,10 @@
+id: collision.epa
+title: Expanding polytope algorithm
+track: concepts
+requires:
+- collision.gjk-3d
+teaches:
+- penetration depth after GJK
+sources: []
+status: todo
+note: 'Gap: no original.'

@@ -1,0 +1,11 @@
+id: collision.ccd.segment-circle-2d
+title: Moving circle vs segment
+track: concepts
+requires:
+- collision.line-circle
+- collision.ccd.circle-circle-2d
+teaches:
+- sweep a circle against a segment
+sources:
+- IGME-RIT/physics-lineSeg-Circle-VisualStudio
+status: todo

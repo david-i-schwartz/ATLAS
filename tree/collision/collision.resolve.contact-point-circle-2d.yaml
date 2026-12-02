@@ -1,0 +1,10 @@
+id: collision.resolve.contact-point-circle-2d
+title: Point of collision, circles
+track: concepts
+requires:
+- collision.resolve.decouple-circle-2d
+teaches:
+- contact point from the MTV
+sources:
+- IGME-RIT/physics-determiningCollisionPoint-Circle-2D-VisualStudio
+status: todo

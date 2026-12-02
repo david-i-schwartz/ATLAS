@@ -1,0 +1,10 @@
+id: physics.position-based
+title: Position-based dynamics
+track: concepts
+requires:
+- physics.spring-network
+teaches:
+- project constraints on positions directly
+sources: []
+status: todo
+note: 'Gap: no original.'

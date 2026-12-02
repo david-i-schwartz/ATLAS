@@ -1,0 +1,12 @@
+id: physics.spring-damping
+title: Springs with damping
+track: concepts
+requires:
+- physics.spring
+teaches:
+- damping force against velocity
+- stiffness vs timestep
+sources:
+- IGME-RIT/physics-forceSpringWithDamping-VisualStudio
+status: todo
+note: course/igme309/20_springs shows the explosion when k is too high for h.

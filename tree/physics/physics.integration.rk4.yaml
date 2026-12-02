@@ -1,0 +1,13 @@
+id: physics.integration.rk4
+title: Runge-Kutta 4
+track: concepts
+requires:
+- physics.integration.rk2
+teaches:
+- four slope estimates weighted 1 2 2 1
+- energy drift as a measure
+sources:
+- IGME-RIT/physics-RK4-Integrator-VisualStudio
+- IGME-RIT/physics-kinematics-euler-vs-rk2-vs-rk4
+status: todo
+note: course/igme309/19_integrators compares Euler, semi-implicit Euler, Verlet and RK4 on one orbit.

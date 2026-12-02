@@ -1,0 +1,10 @@
+id: collision.line-aabb-2d
+title: Line vs AABB, 2D
+track: concepts
+requires:
+- collision.aabb-aabb-2d
+teaches:
+- slab test
+sources:
+- IGME-RIT/physics-LineAABB-VisualStudio
+status: todo

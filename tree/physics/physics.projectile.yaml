@@ -1,0 +1,12 @@
+id: physics.projectile
+title: Projectile motion
+track: concepts
+requires:
+- physics.forces
+teaches:
+- constant acceleration
+- closed-form y(t) as a check on the integrator
+sources:
+- IGME-RIT/physics-kinematic-projectile-motion
+status: todo
+note: Not linked from the index docs.

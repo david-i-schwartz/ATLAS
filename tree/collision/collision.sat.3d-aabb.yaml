@@ -1,0 +1,11 @@
+id: collision.sat.3d-aabb
+title: Separating axis theorem, 3D (AABB)
+track: concepts
+requires:
+- collision.sat.2d-aabb
+- collision.aabb-aabb-3d
+teaches:
+- three face axes
+sources:
+- IGME-RIT/physics-SAT3DAABB-VisualStudio
+status: todo

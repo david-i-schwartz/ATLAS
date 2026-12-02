@@ -1,0 +1,13 @@
+id: collision.point-triangle-2d
+title: Point vs triangle, 2D
+track: concepts
+requires:
+- math.vectors
+teaches:
+- side-of-edge test
+- barycentric coordinates
+sources:
+- IGME-RIT/physics-point-Triangle-2D-NormalMethod-VisualStudio
+- IGME-RIT/physics-point-Triangle-2D-BarycentricMethod-VisualStudio
+status: todo
+note: Two methods in two originals; one lesson.

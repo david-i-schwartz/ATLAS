@@ -1,0 +1,11 @@
+id: collision.circle-circle-2d
+title: Circle vs circle
+track: concepts
+requires:
+- collision.point-sphere
+teaches:
+- sum of radii
+sources: []
+status: todo
+note: No static circle-circle original; the continuous one is collision.ccd.circle-circle-2d. course/igme309/22_aabb_sat mode
+  1.

@@ -1,0 +1,11 @@
+id: collision.resolve.mtv-convex-2d
+title: Minimum translation vector, convex polygons
+track: concepts
+requires:
+- collision.sat.2d-obb
+- collision.resolve.mtv-circle-2d
+teaches:
+- the smallest SAT overlap is the MTV
+sources:
+- IGME-RIT/physics-minimumTranslationVector-ConvexHull-2D-VisualStudio
+status: todo

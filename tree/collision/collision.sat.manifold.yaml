@@ -1,0 +1,12 @@
+id: collision.sat.manifold
+title: SAT with a contact manifold
+track: concepts
+requires:
+- collision.resolve.convex-3d
+teaches:
+- multiple contact points
+- clipping
+sources:
+- IGME-RIT/physics-3D-SimultaneousCollisionResolution-RestingContacts
+status: todo
+note: 'Index: a GDC talk (Dirk Gregorius, Contacts) is the reference; the implementation is inside the Fall 2021 engine repo.'

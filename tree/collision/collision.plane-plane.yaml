@@ -1,0 +1,10 @@
+id: collision.plane-plane
+title: Plane vs plane
+track: concepts
+requires:
+- collision.point-plane
+teaches:
+- parallel test and the intersection line
+sources:
+- IGME-RIT/physics-planeplane-VisualStudio
+status: todo

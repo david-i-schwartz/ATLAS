@@ -1,0 +1,10 @@
+id: collision.sphere-sphere-3d
+title: Sphere vs sphere
+track: concepts
+requires:
+- collision.point-sphere
+teaches:
+- sum of radii in 3D
+sources:
+- IGME-RIT/physics-sphereCollision-3D-VisualStudio
+status: todo

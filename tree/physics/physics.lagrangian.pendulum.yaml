@@ -1,0 +1,12 @@
+id: physics.lagrangian.pendulum
+title: 'Lagrangian dynamics: pendulum'
+track: concepts
+requires:
+- physics.forces
+- math.frames
+teaches:
+- generalized coordinates
+- motion constrained to a curve
+sources:
+- IGME-RIT/physics-LagrangianDynamics-2D-tutorial-VisualStudio
+status: todo

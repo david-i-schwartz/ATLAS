@@ -1,0 +1,11 @@
+id: physics.friction.3d
+title: Friction, 3D
+track: concepts
+requires:
+- collision.resolve.convex-3d
+teaches:
+- friction on 3D contacts
+sources:
+- IGME-RIT/physics-3D-Friction-VisualStudio
+status: todo
+note: 'Index: builds upon Collision Resolution 3D.'

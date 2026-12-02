@@ -1,0 +1,11 @@
+id: physics.fluid.eulerian
+title: Eulerian fluid
+track: concepts
+requires:
+- physics.timestep
+teaches:
+- grid-based velocity field
+- advection
+sources:
+- IGME-RIT/graphics-glfw-fluid-Eularian-VisualStudio
+status: todo
