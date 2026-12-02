@@ -15,7 +15,7 @@ inline glm::vec2 applyVector(const glm::mat3& m, glm::vec2 v) { glm::vec3 r = m 
 inline glm::mat3 trsMatrix(glm::vec2 t, float deg, glm::vec2 s) { return T2(t) * R2(deg) * S2(s); }                          // scale, then rotate, then translate
 
 // --- the vector form: the same thing with +, * and trig, no matrix ----------
-inline glm::vec2 rotate2(glm::vec2 p, float deg) { float a = glm::radians(deg); return { p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a) }; }
+inline glm::vec2 rotate2(glm::vec2 p, float deg) { float a = glm::radians(deg), c = std::cos(a), s = std::sin(a); return { p.x * c - p.y * s, p.x * s + p.y * c }; }   // std::cos keeps a float a float; plain cos is C's double version
 inline glm::vec2 trsVector(glm::vec2 p, glm::vec2 t, float deg, glm::vec2 s) { return rotate2(p * s, deg) + t; }         // multiply by s, rotate, ADD t
 
 // --- back from the matrix to the three numbers ------------------------------
