@@ -1,0 +1,13 @@
+id: collision.ccd.sphere-plane-3d
+title: Moving sphere vs plane
+track: concepts
+requires:
+- collision.plane-sphere
+- collision.ccd.sphere-sphere-3d
+teaches:
+- time and point of contact
+sources:
+- IGME-RIT/physics-sphere-plane-3D-Dynamic-VisualStudio
+- IGME-RIT/physics-sphere-plane-3D-Dynamic-accurate-VisualStudio
+status: todo
+note: 'Two originals: basic and accurate.'

@@ -1,0 +1,11 @@
+id: collision.convex-hull-segment-3d
+title: Convex hull vs segment
+track: concepts
+requires:
+- collision.sat.convex-hull-3d
+- collision.line-triangle-3d
+teaches:
+- clip a segment against half-spaces
+sources:
+- IGME-RIT/physics-convexHull-LineSegment-3D-VisualStudio
+status: todo

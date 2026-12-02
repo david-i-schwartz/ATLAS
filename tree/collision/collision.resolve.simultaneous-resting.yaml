@@ -1,0 +1,13 @@
+id: collision.resolve.simultaneous-resting
+title: Simultaneous resolution and resting contacts
+track: concepts
+requires:
+- collision.sat.manifold
+teaches:
+- solving many contacts at once
+- resting contact
+- stacking
+sources:
+- IGME-RIT/physics-3D-SimultaneousCollisionResolution-RestingContacts
+status: todo
+note: The one 2021 engine repo. Stacking and sleeping are only partly covered; the rest is a gap.

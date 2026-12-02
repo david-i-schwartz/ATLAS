@@ -1,0 +1,11 @@
+id: collision.resolve.mtv-convex-3d
+title: SAT and MTV, convex hulls
+track: concepts
+requires:
+- collision.sat.convex-hull-3d
+- collision.resolve.mtv-convex-2d
+teaches:
+- MTV from 3D SAT
+sources:
+- IGME-RIT/physics-3D-ConvexHullSATMTV-VisualStudio
+status: todo

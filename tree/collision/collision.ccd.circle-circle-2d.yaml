@@ -1,0 +1,11 @@
+id: collision.ccd.circle-circle-2d
+title: Continuous circle vs circle
+track: concepts
+requires:
+- collision.circle-circle-2d
+- physics.timestep
+teaches:
+- solve the quadratic for the contact time
+sources:
+- IGME-RIT/physics-circle-Circle2D-VisualStudio
+status: todo

@@ -1,0 +1,10 @@
+id: partition.sweep-and-prune
+title: Sweep and prune
+track: concepts
+requires:
+- partition.grid
+teaches:
+- sorted intervals per axis
+sources: []
+status: todo
+note: 'Gap: no original.'

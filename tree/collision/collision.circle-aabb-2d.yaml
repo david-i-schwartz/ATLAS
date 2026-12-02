@@ -1,0 +1,11 @@
+id: collision.circle-aabb-2d
+title: Circle vs AABB
+track: concepts
+requires:
+- collision.aabb-aabb-2d
+- collision.circle-circle-2d
+teaches:
+- clamp the centre into the box
+sources:
+- IGME-RIT/physics-circle-AABB2D-VisualStudio
+status: todo

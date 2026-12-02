@@ -1,0 +1,13 @@
+id: partition.quadtree
+title: Quadtree
+track: concepts
+requires:
+- partition.grid
+teaches:
+- recursive subdivision
+- insert and query
+sources:
+- IGME-RIT/spatial-partitioning-quadtree
+- IGME-RIT/spatial-partitioning-quadtree-graphical
+- IGME-RIT/spatial-partitioning-quadtree-graphical-dynamic
+status: todo

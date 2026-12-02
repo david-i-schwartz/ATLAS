@@ -1,0 +1,11 @@
+id: collision.ccd.aabb-sphere-3d
+title: Moving AABB vs sphere
+track: concepts
+requires:
+- collision.sphere-aabb-3d
+- collision.ccd.aabb-circle-2d
+teaches:
+- Minkowski sum in 3D
+sources:
+- IGME-RIT/physics-AABB-Sphere-VisualStudio
+status: todo

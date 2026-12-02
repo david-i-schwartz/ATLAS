@@ -1,0 +1,11 @@
+id: game.pong.spheres
+title: Pong with circles
+track: concepts
+requires:
+- game.pong.aabb
+- collision.circle-circle-2d
+teaches:
+- circle collision in a game
+sources:
+- IGME-RIT/pong-spheres
+status: todo

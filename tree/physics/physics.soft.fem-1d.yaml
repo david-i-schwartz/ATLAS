@@ -1,0 +1,12 @@
+id: physics.soft.fem-1d
+title: Finite element method, 1D
+track: concepts
+requires:
+- physics.soft.mass-spring-1d
+teaches:
+- elements and nodes
+- stiffness matrix
+sources:
+- IGME-RIT/physics-finiteElementMethod1D-VisualStudio
+status: todo
+note: Only 1D exists in the originals; 2D and 3D are gaps.

@@ -1,0 +1,11 @@
+id: collision.ccd.convex-convex-3d
+title: Continuous convex vs convex, 3D
+track: concepts
+requires:
+- collision.ccd.convex-convex-2d
+- collision.sat.convex-hull-3d
+teaches:
+- the same for polyhedra
+sources:
+- IGME-RIT/physics-convexPolyhedronConvexPolyhedron-VisualStudio
+status: todo

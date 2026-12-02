@@ -1,0 +1,12 @@
+id: physics.friction.rolling-2d
+title: Rolling, 2D
+track: concepts
+requires:
+- physics.friction.linear-2d
+teaches:
+- friction that starts rolling
+sources:
+- IGME-RIT/physics-rolling2D-VisualStudio
+- IGME-RIT/physics-rolling-2D-AngularToLinear-VisualStudio
+status: todo
+note: 'Two originals: rolling and angular-to-linear rolling; one lesson.'

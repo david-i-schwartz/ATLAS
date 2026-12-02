@@ -1,0 +1,14 @@
+id: physics.integration.second-order-euler
+title: Second-order Euler
+track: concepts
+requires:
+- physics.integration.euler-linear-angular
+teaches:
+- acceleration as the second derivative of position
+- the 1/2 a t^2 term
+sources:
+- IGME-RIT/physics-secondOrderNewton-EulerLinear-VisualStudio
+- IGME-RIT/physics-secondOrderNewton-EulerAngular-VisualStudio
+- IGME-RIT/physics-secondOrderNewton-EulerLinearAngular-VisualStudio
+status: todo
+note: Three originals (linear, angular, both); one lesson.

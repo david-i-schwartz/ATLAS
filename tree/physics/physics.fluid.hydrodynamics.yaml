@@ -1,0 +1,13 @@
+id: physics.fluid.hydrodynamics
+title: Hydrodynamics
+track: concepts
+requires:
+- physics.fluid.sph
+- physics.buoyancy
+teaches:
+- bodies in a simulated fluid
+sources:
+- IGME-RIT/graphics-glfw-hydroDynamics-VisualStudio
+- IGME-RIT/graphics-glfw-fluidHydroDynamics-VisualStudio
+status: todo
+note: 'Index: Fluid Hydrodynamics builds on the SPH example.'

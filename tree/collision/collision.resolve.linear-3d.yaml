@@ -1,0 +1,11 @@
+id: collision.resolve.linear-3d
+title: Linear collision response, spheres
+track: concepts
+requires:
+- collision.resolve.contact-point-sphere-3d
+- collision.resolve.linear-2d
+teaches:
+- impulse along the normal in 3D
+sources:
+- IGME-RIT/physics-3D-linearCollisionResolution-VisualStudio
+status: todo

@@ -1,0 +1,11 @@
+id: physics.forces
+title: Forces and acceleration
+track: concepts
+requires:
+- physics.velocity-acceleration
+teaches:
+- F = m a
+- summing forces each step
+sources:
+- IGME-RIT/physics-forceAcceleration-VisualStudio
+status: todo

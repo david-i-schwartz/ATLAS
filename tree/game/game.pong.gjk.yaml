@@ -1,0 +1,11 @@
+id: game.pong.gjk
+title: Pong with GJK
+track: concepts
+requires:
+- game.pong.sat
+- collision.gjk-3d
+teaches:
+- GJK in a game
+sources:
+- IGME-RIT/pong-GJK
+status: todo

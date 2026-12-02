@@ -1,0 +1,10 @@
+id: collision.resolve.contact-point-sphere-3d
+title: Point of collision, spheres
+track: concepts
+requires:
+- collision.resolve.mtv-sphere-3d
+teaches:
+- contact point in 3D
+sources:
+- IGME-RIT/physics-sphere-PointOfContact-VisualStudio
+status: todo

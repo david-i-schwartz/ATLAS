@@ -1,0 +1,10 @@
+id: collision.ccd.aabb-aabb-2d
+title: Continuous AABB vs AABB, 2D
+track: concepts
+requires:
+- collision.ccd.swept-aabb-2d
+teaches:
+- preventing tunnelling
+sources:
+- IGME-RIT/physics-AABB-AABB2D-VisualStudio
+status: todo

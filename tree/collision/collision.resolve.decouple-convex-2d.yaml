@@ -1,0 +1,10 @@
+id: collision.resolve.decouple-convex-2d
+title: Decoupling, convex polygons
+track: concepts
+requires:
+- collision.resolve.mtv-convex-2d
+teaches:
+- push apart by mass ratio
+sources:
+- IGME-RIT/physics-decouplingIntersectingObjects-ConvexHull-2D-VisualStudio
+status: todo

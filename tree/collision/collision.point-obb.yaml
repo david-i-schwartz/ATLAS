@@ -1,0 +1,11 @@
+id: collision.point-obb
+title: Point vs OBB
+track: concepts
+requires:
+- collision.point-aabb
+- math.frames
+teaches:
+- transform the point into the box's frame
+sources:
+- IGME-RIT/physics-pointOBB-VisualStudio
+status: todo

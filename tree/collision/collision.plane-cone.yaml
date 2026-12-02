@@ -1,0 +1,10 @@
+id: collision.plane-cone
+title: Plane vs cone
+track: concepts
+requires:
+- collision.plane-sphere
+teaches:
+- apex and base-rim extremes
+sources:
+- IGME-RIT/physics-planeCone-VisualStudio
+status: todo

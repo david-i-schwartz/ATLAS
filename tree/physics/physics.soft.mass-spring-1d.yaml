@@ -1,0 +1,10 @@
+id: physics.soft.mass-spring-1d
+title: Mass-spring soft body, 1D
+track: concepts
+requires:
+- physics.spring-damping
+teaches:
+- a line of masses and springs
+sources:
+- IGME-RIT/physics-massSpring-1D-VisualStudio
+status: todo

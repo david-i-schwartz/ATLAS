@@ -1,0 +1,12 @@
+id: collision.ccd.swept-aabb-2d
+title: Swept AABB, 2D
+track: concepts
+requires:
+- collision.aabb-aabb-2d
+- physics.timestep
+teaches:
+- time of first contact
+- axis of collision
+sources:
+- IGME-RIT/physics-sweptAABB2D-VisualStudio
+status: todo

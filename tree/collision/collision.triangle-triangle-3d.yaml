@@ -1,0 +1,10 @@
+id: collision.triangle-triangle-3d
+title: Triangle vs triangle
+track: concepts
+requires:
+- collision.line-triangle-3d
+teaches:
+- edge-against-face tests
+sources:
+- IGME-RIT/physics-triangle-triangle3D-VisualStudio
+status: todo

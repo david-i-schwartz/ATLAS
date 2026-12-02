@@ -1,0 +1,10 @@
+id: physics.integration.euler-linear-angular
+title: Explicit Euler, linear and angular
+track: concepts
+requires:
+- physics.integration.euler-angular
+teaches:
+- one rigid body update
+sources:
+- IGME-RIT/physics-firstOrderNewton-Euler-Linear-Angular-VisualStudio
+status: todo

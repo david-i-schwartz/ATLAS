@@ -1,0 +1,11 @@
+id: collision.ccd.line-aabb-2d
+title: Moving AABB vs line
+track: concepts
+requires:
+- collision.line-aabb-2d
+- collision.ccd.aabb-aabb-2d
+teaches:
+- time of contact with a line
+sources:
+- IGME-RIT/physics-Line-AABB-Dynamic-2D-VisualStudio
+status: todo

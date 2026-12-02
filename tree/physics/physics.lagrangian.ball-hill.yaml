@@ -1,0 +1,10 @@
+id: physics.lagrangian.ball-hill
+title: 'Lagrangian dynamics: ball on a hill'
+track: concepts
+requires:
+- physics.lagrangian.pendulum
+teaches:
+- motion constrained to a surface
+sources:
+- IGME-RIT/physics-ballHill-Lagrangian-tutorial
+status: todo

@@ -1,0 +1,10 @@
+id: game.pong.ai
+title: Pong AI
+track: concepts
+requires:
+- game.pong.aabb
+teaches:
+- a simple paddle AI
+sources:
+- IGME-RIT/pong-AI
+status: todo

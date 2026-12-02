@@ -1,0 +1,12 @@
+id: math.frames
+title: Frames and transforms
+track: concepts
+requires:
+- math.vectors
+teaches:
+- a frame is an origin plus a basis
+- local vs world
+- transform composition
+sources: []
+status: in progress
+note: course/igme309/07, 08, 27, 28.

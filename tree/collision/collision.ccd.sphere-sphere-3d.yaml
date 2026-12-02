@@ -1,0 +1,12 @@
+id: collision.ccd.sphere-sphere-3d
+title: Continuous sphere vs sphere
+track: concepts
+requires:
+- collision.ccd.circle-circle-2d
+- collision.sphere-sphere-3d
+teaches:
+- the same quadratic in 3D
+sources:
+- IGME-RIT/physics-sphere-sphere-VisualStudio
+status: todo
+note: course/igme309 example 21 uses the discrete version; the plan's pilot slice names sphere-sphere.

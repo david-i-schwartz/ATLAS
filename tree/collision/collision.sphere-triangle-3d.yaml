@@ -1,0 +1,11 @@
+id: collision.sphere-triangle-3d
+title: Sphere vs triangle
+track: concepts
+requires:
+- collision.point-triangle-2d
+- collision.sphere-sphere-3d
+teaches:
+- closest point on a triangle
+sources:
+- IGME-RIT/physics-sphere-triangle3D-VisualStudio
+status: todo

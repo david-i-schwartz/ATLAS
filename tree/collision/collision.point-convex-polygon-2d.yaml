@@ -1,0 +1,10 @@
+id: collision.point-convex-polygon-2d
+title: Point vs convex polygon, 2D
+track: concepts
+requires:
+- collision.point-triangle-2d
+teaches:
+- every edge sees the point on the same side
+sources:
+- IGME-RIT/physics-point-convexPolygon-2D-VisualStudio
+status: todo

@@ -1,0 +1,11 @@
+id: collision.ccd.aabb-circle-2d
+title: Moving AABB vs circle
+track: concepts
+requires:
+- collision.circle-aabb-2d
+- collision.ccd.aabb-aabb-2d
+teaches:
+- Minkowski sum of a box and a circle
+sources:
+- IGME-RIT/physics-AABB-CircleDynamic-2D-VisualStudio
+status: todo

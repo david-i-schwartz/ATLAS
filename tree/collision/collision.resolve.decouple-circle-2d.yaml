@@ -1,0 +1,11 @@
+id: collision.resolve.decouple-circle-2d
+title: Decoupling, circles
+track: concepts
+requires:
+- collision.resolve.mtv-circle-2d
+- physics.timestep
+teaches:
+- push apart before responding
+sources:
+- IGME-RIT/physics-decouplingIntersectingObjects-Circle-2D-VisualStudio
+status: todo

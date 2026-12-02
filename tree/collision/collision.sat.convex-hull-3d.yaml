@@ -1,0 +1,10 @@
+id: collision.sat.convex-hull-3d
+title: Separating axis theorem, convex hulls
+track: concepts
+requires:
+- collision.sat.3d-obb
+teaches:
+- SAT on arbitrary convex polyhedra
+sources:
+- IGME-RIT/physics-convexHull-SAT3D-VisualStudio
+status: todo

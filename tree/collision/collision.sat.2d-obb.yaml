@@ -1,0 +1,13 @@
+id: collision.sat.2d-obb
+title: Separating axis theorem, 2D (OBB)
+track: concepts
+requires:
+- collision.sat.2d-aabb
+- math.frames
+teaches:
+- edge normals as the candidate axes
+sources:
+- IGME-RIT/physics-SAT2DOBB-VisualStudio
+- IGME-RIT/physics-collisions-SAT-2D-polygons
+status: todo
+note: course/igme309/22_aabb_sat mode 5 and igme/sat.h. physics-collisions-SAT-2D-polygons is not linked from the index docs.

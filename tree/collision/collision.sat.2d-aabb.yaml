@@ -1,0 +1,11 @@
+id: collision.sat.2d-aabb
+title: Separating axis theorem, 2D (AABB)
+track: concepts
+requires:
+- collision.aabb-aabb-2d
+teaches:
+- projection onto candidate axes
+- a gap on one axis means no hit
+sources:
+- IGME-RIT/physics-SAT2DAABB-VisualStudio
+status: todo

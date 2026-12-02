@@ -1,0 +1,10 @@
+id: physics.integration.euler-linear
+title: Explicit Euler, linear
+track: concepts
+requires:
+- physics.velocity-acceleration
+teaches:
+- first-order Newton-Euler update
+sources:
+- IGME-RIT/physics-firstOrderNewton-EulerLinear-VisualStudio
+status: todo

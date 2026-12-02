@@ -1,0 +1,10 @@
+id: collision.plane-segment
+title: Plane vs segment
+track: concepts
+requires:
+- collision.point-plane
+teaches:
+- dot-product sign change
+sources:
+- IGME-RIT/physics-plane-LineSegment-DotProductMethod-VisualStudio
+status: todo

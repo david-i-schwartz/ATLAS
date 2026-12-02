@@ -1,0 +1,13 @@
+id: physics.timestep
+title: Physics timestep
+track: concepts
+requires:
+- math.vectors
+teaches:
+- fixed delta time
+- accumulator loop
+- render interpolation
+sources:
+- IGME-RIT/physics-timestep-VisualStudio
+status: todo
+note: course/igme309/14_fixed_timestep covers the same idea.

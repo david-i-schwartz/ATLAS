@@ -1,0 +1,12 @@
+id: math.vectors
+title: Vectors, dot and cross products
+track: concepts
+requires: []
+teaches:
+- points vs vectors
+- length and normalize
+- dot product as projection
+- 2D and 3D cross product
+sources: []
+status: in progress
+note: Taught by course/igme309/00b_glm_drills; no ATLAS original.

@@ -1,0 +1,11 @@
+id: physics.drag-2d
+title: Drag, 2D
+track: concepts
+requires:
+- physics.forces
+teaches:
+- drag opposes relative motion
+- quadratic drag
+sources:
+- IGME-RIT/physics-drag-2D-VisualStudio
+status: todo

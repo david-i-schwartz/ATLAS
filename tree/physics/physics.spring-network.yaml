@@ -1,0 +1,13 @@
+id: physics.spring-network
+title: 'Spring networks: spider web and truss'
+track: concepts
+requires:
+- physics.spring-damping
+teaches:
+- many springs on shared particles
+- pinned particles
+sources:
+- IGME-RIT/physics-spring-spiderweb
+- IGME-RIT/physics-trussPhysics
+status: todo
+note: Neither repo is linked from the index docs.

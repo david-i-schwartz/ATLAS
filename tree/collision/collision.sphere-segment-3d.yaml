@@ -1,0 +1,10 @@
+id: collision.sphere-segment-3d
+title: Sphere vs segment, 3D
+track: concepts
+requires:
+- collision.line-circle
+teaches:
+- closest point on a segment in 3D
+sources:
+- IGME-RIT/physics-spherelineSeg3D-VisualStudio
+status: todo

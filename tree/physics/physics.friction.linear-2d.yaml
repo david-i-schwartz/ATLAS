@@ -1,0 +1,12 @@
+id: physics.friction.linear-2d
+title: Linear friction, 2D
+track: concepts
+requires:
+- collision.resolve.linear-angular-2d
+teaches:
+- friction along the contact tangent
+- coefficient of friction
+sources:
+- IGME-RIT/physics-linearFriction-2D-VisualStudio
+- IGME-RIT/physics-kinematics-friction
+status: todo

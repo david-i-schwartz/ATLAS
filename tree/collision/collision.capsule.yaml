@@ -1,0 +1,10 @@
+id: collision.capsule
+title: Capsules
+track: concepts
+requires:
+- collision.sphere-segment-3d
+teaches:
+- a segment with a radius as a collider
+sources: []
+status: todo
+note: 'Gap: no original.'

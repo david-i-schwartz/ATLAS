@@ -1,0 +1,11 @@
+id: collision.sat.3d-obb
+title: Separating axis theorem, 3D (OBB)
+track: concepts
+requires:
+- collision.sat.3d-aabb
+- collision.sat.2d-obb
+teaches:
+- face normals and edge cross products as axes
+sources:
+- IGME-RIT/physics-SAT3DOBB-VisualStudio
+status: todo

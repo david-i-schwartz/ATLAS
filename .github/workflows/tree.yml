@@ -1,0 +1,18 @@
+name: Skill tree
+
+on:
+  push:
+    paths: ["tree/**", "tools/tree_render.py", ".github/workflows/tree.yml"]
+  pull_request:
+    paths: ["tree/**", "tools/tree_render.py", ".github/workflows/tree.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - name: Validate the tree
+        run: python3 tools/tree_render.py --check
+      - name: INDEX.md and graph.md are up to date
+        run: python3 tools/tree_render.py && git diff --exit-code -- tree/INDEX.md tree/graph.md

@@ -1,0 +1,13 @@
+id: physics.velocity-acceleration
+title: Velocity and acceleration
+track: concepts
+requires:
+- physics.timestep
+teaches:
+- position, velocity, acceleration as derivatives
+- updating each from the next
+sources:
+- IGME-RIT/physics-AccelerationAndVelocity
+- IGME-RIT/physics-kinematics-basic-forces
+status: todo
+note: Neither repo is linked from the index docs.

@@ -1,0 +1,12 @@
+id: physics.friction.rolling-3d
+title: Rolling friction, 3D
+track: concepts
+requires:
+- physics.friction.3d
+teaches:
+- linear motion becoming rolling
+- cube and sphere cases
+sources:
+- IGME-RIT/physics-3D-RollingFriction-VisualStudio
+- IGME-RIT/physics-3D-RollingFrictionSpherePlane-VisualStudio
+status: todo

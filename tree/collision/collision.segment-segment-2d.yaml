@@ -1,0 +1,11 @@
+id: collision.segment-segment-2d
+title: Segment vs segment, 2D
+track: concepts
+requires:
+- math.vectors
+teaches:
+- sign of the 2D cross product
+- opposite sides
+sources:
+- IGME-RIT/physics-lineSegment-LineSegment2D-VisualStudio
+status: todo

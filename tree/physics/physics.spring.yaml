@@ -1,0 +1,12 @@
+id: physics.spring
+title: Spring force
+track: concepts
+requires:
+- physics.forces
+teaches:
+- Hooke's law
+- rest length
+sources:
+- IGME-RIT/physics-forceSpring-VisualStudio
+- IGME-RIT/physics-kinematics-spring-forces
+status: todo

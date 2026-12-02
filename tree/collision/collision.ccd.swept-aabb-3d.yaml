@@ -1,0 +1,10 @@
+id: collision.ccd.swept-aabb-3d
+title: Swept AABB, 3D
+track: concepts
+requires:
+- collision.ccd.swept-aabb-2d
+teaches:
+- the same with a third axis
+sources:
+- IGME-RIT/physics-sweptAABB3D-VisualStudio
+status: todo

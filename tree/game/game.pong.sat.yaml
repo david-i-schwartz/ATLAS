@@ -1,0 +1,11 @@
+id: game.pong.sat
+title: Pong with SAT
+track: concepts
+requires:
+- game.pong.aabb
+- collision.sat.2d-obb
+teaches:
+- rotated paddles
+sources:
+- IGME-RIT/pong-SAT
+status: todo

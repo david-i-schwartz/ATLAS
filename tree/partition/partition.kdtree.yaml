@@ -1,0 +1,12 @@
+id: partition.kdtree
+title: k-d tree
+track: concepts
+requires:
+- partition.quadtree
+teaches:
+- alternating split axes
+sources:
+- IGME-RIT/OpenGL_KD_Tree
+- IGME-RIT/spatial-partitioning-kdtree-graphical
+status: todo
+note: 'Index: the graphical version is slightly buggy.'

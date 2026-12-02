@@ -1,0 +1,10 @@
+id: collision.point-sphere
+title: Point vs sphere
+track: concepts
+requires:
+- math.vectors
+teaches:
+- distance test
+sources:
+- IGME-RIT/physics-pointSphere-VisualStudio
+status: todo
