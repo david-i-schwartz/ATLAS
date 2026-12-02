@@ -1,6 +1,6 @@
 # Graphics core: API draft, from the IGME 309 examples
 
-A proposal for Dave to accept, change or reject. Nothing here is decided (see `CLAUDE.md`).
+Scope decided by Dave on 2026-12-01 (recorded in `CLAUDE.md`): the smallest core, which is the first table below plus cameras, scene nodes, depth, a few GUI widgets and events from the third table; meshes, lights, images and fonts stay openFrameworks-only for now. The core exposes glm types directly. The exact signatures are still to be written, as `core/of/` is built.
 
 The 29 IGME 309 examples in `course/igme309/` all draw through one header, `course/igme309/igme/draw.h` (namespace `igme`, about 120 lines over openFrameworks). This page records what that header offers, which examples get by on it alone, and what the rest still reach into openFrameworks for. The second list is the real question: what the core must add before concept lessons can be written against it with no `ofMain.h` in sight.
 
@@ -41,10 +41,10 @@ Ordered by how many examples need it. Each row is a candidate addition to the co
 | Real text | `ofTrueTypeFont` | 26 | `font(size)`, `text(s, x, y, size)` |
 | Odds and ends | `ofSetVerticalSync`, `ofGetFrameRate`, `ofSetEscapeQuitsApp`, `ofExit`, clipboard and file output, `ofGetCurrentMatrix`, `ofRectangle` | 00, 06, 13, 26, 27 | `targetFps`, `vsync`, `quit()`, `clipboard()`, `saveText()`, `currentMatrix()`, a `Rect` type |
 
-## Two questions this raises for the function list
+## The two questions, answered (Dave, 2026-12-01)
 
-1. How much is the core, and how much stays on the OF engine only? The smallest honest core is the first table plus the first five rows of the third: cameras, nodes, depth, GUI and events. Meshes, lights, images and fonts can stay OF-only until the Vulkan core needs them.
-2. Should the core expose glm types directly (as `draw.h` does: `glm::vec2`, `glm::mat4`) or wrap them? The examples assume glm, and both engines can provide it.
+1. How much is the core? The smallest: the first table plus the first five rows of the third (cameras, nodes, depth, GUI, events). Meshes, lights, images and fonts stay OF-only until the Vulkan core needs them.
+2. glm types are exposed directly, as `draw.h` does.
 
 ## How this was produced
 

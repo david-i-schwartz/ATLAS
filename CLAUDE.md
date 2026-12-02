@@ -19,12 +19,14 @@ Do not reopen these without Dave.
 - The graphics core is one small API with two engines underneath: openFrameworks and a separate Vulkan core that lives in this repo.
 - openFrameworks is used as released. Do not fork it, patch it or write a renderer inside it. It wraps OpenGL, and that is accepted.
 - OpenGL is not taught and not called by any lesson. Graphics topics are taught on the graphics path, in Vulkan.
+- The graphics core is the smallest one (Dave, 2026-12-01): shapes, colour and style, time, window and input, the transform stack, cameras, scene nodes, depth, a few GUI widgets, and keyboard and mouse events. Meshes, lights, images and fonts stay on the openFrameworks engine only until the Vulkan core needs them. `core/API-DRAFT.md` lists the calls.
+- The core exposes glm types directly (`glm::vec2`, `glm::vec3`, `glm::mat4`, `glm::quat`); it does not wrap them (Dave, 2026-12-01).
 
 ## Not decided yet
 
 Ask Dave. Do not assume an answer.
 
-- The graphics core's function list.
+- The exact signatures of the core's calls (the scope is decided; see above).
 - The build setup (Visual Studio solutions, CMake, or both), compilers and platforms.
 - The lesson data file format (YAML is proposed in `tree/README.md`).
 - Whether lessons also build for the browser.
