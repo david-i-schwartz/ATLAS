@@ -1,0 +1,29 @@
+name: IGME 309 examples
+
+on:
+  push:
+    paths: ["course/igme309/**", ".github/workflows/igme309.yml"]
+  pull_request:
+    paths: ["course/igme309/**", ".github/workflows/igme309.yml"]
+
+# Builds every example with g++ against the openFrameworks API stub (tools/ofstub) under ASan/UBSan, runs each
+# headlessly for 200 frames with a key-and-mouse fuzz, then runs the 19 unit tests on the shared igme headers.
+# This does NOT build with real openFrameworks; that is the Windows capture run in tools/capture_all.ps1.
+jobs:
+  stub-build-and-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: course/igme309
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync igme headers into every example
+        run: bash tools/sync_igme.sh
+      - name: Stub build and headless fuzz, every example
+        run: bash tools/check_stub.sh
+      - name: Unit tests
+        run: |
+          cp igme/*.h tests/src/
+          g++ -std=c++17 -O1 -fsanitize=address,undefined -Wall -Wno-unused-parameter -Wno-sign-compare \
+              -Itools/ofstub -Itests/src tests/src/*.cpp -o /tmp/igme_tests
+          ASAN_OPTIONS=detect_leaks=0 /tmp/igme_tests
