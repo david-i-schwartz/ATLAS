@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -o pipefail
 # Compile every example against tools/ofstub with g++ and run it headlessly for 90 frames with a key and mouse fuzz.
 # Usage: tools/check_stub.sh [folder ...]      (no args = all)
 cd "$(dirname "$0")/.." || exit 1
@@ -13,10 +14,10 @@ for d in "${dirs[@]}"; do
     if ASAN_OPTIONS=detect_leaks=0 IGME_MAX_FRAMES=400 "$out" --frames 200 --keys "$FUZZ" --mouse >> "$log" 2>&1; then
       echo "PASS $d"; pass=$((pass+1))
     else
-      echo "FAIL (run)   $d   see $log"; fail=$((fail+1))
+      echo "FAIL (run)   $d   see $log"; fail=$((fail+1)); [ -n "$CI" ] && tail -40 "$log"
     fi
   else
-    echo "FAIL (build) $d   see $log"; fail=$((fail+1))
+    echo "FAIL (build) $d   see $log"; fail=$((fail+1)); [ -n "$CI" ] && grep -E "error|Error" "$log" | head -20
   fi
 done
 echo "---- $pass passed, $fail failed"
