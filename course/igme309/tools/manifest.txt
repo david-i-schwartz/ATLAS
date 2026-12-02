@@ -1,0 +1,33 @@
+# folder | keys sent one per frame from frame 10 | mean-diff tolerance (0-255) for compare_frames.py
+# Time-driven examples (spinning, orbits, pulsing) get a looser tolerance because the capture frame lands at a slightly different wall-clock time each run.
+00_app_skeleton      | SPACE                 | 6
+00b_glm_drills       | 2                     | 12
+a1_grid_starter      | a                     | 4
+01_shapes_2d         | f,RIGHT,RIGHT,UP      | 4
+02_polyline_path     | s                     | 8
+03_pixels_raster     | +,g                   | 4
+04_primitives_3d     | w                     | 6
+05_mesh_triangles    | 2,w                   | 6
+06_vbo_mesh          | w                     | 6
+07_transform_stack   | SPACE                 | 10
+08_node_hierarchy    | d                     | 12
+09_camera_basics     | UP,w                  | 6
+10_easycam_orbit     | f,w                   | 6
+11_mvp_by_hand       | [,o                   | 12
+12_screen_to_world   | SPACE                 | 6
+13_dt_vs_frame       | 1                     | 12
+14_fixed_timestep    | -                     | 12
+15_parametric_motion | 3                     | 12
+16_easing_lerp       | SPACE                 | 8
+17_quat_slerp        | g,y,r                 | 12
+18_keyframes         | SPACE                 | 12
+19_integrators       | 1                     | 12
+20_springs           | g,+                   | 12
+21_collision_response| e                     | 12
+22_aabb_sat          | 5,r,r                 | 6
+23_broadphase        | 3,q                   | 10
+24_curves            | 2                     | 6
+25_input_select      | TAB,TAB,ENTER         | 6
+26_ui_menus          | DOWN,UP,ENTER,p       | 6
+27_matrix_inspector  | DOWN,RIGHT,RIGHT      | 8
+28_mult_vs_add       | n,o                   | 6
