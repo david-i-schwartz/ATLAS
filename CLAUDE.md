@@ -21,13 +21,15 @@ Do not reopen these without Dave.
 - OpenGL is not taught and not called by any lesson. Graphics topics are taught on the graphics path, in Vulkan.
 - The graphics core is the smallest one (Dave, 2026-12-01): shapes, colour and style, time, window and input, the transform stack, cameras, scene nodes, depth, a few GUI widgets, and keyboard and mouse events. Meshes, lights, images and fonts stay on the openFrameworks engine only until the Vulkan core needs them. `core/API-DRAFT.md` lists the calls.
 - The core exposes glm types directly (`glm::vec2`, `glm::vec3`, `glm::mat4`, `glm::quat`); it does not wrap them (Dave, 2026-12-01).
+- Lessons and the graphics core build with CMake. Visual Studio solutions are generated from CMake, not kept in the repository (Dave, 2026-12-02, taking Claude's recommendation: it is the one setup that also builds in CI on Linux). `course/igme309` is the exception: its examples keep using the openFrameworks Project Generator, as the course does.
 
 ## Not decided yet
 
 Ask Dave. Do not assume an answer.
 
 - The exact signatures of the core's calls (the scope is decided; see above).
-- The build setup (Visual Studio solutions, CMake, or both), compilers and platforms.
+- Compilers and platforms (so far: Visual Studio 2022 on Windows for the course, g++ on Linux in CI).
+- How the openFrameworks engine is linked from a CMake build. openFrameworks is built around its own Project Generator; check what the 0.12.1 release offers before choosing, and do not patch openFrameworks to make it fit.
 - The lesson data file format (YAML is proposed in `tree/README.md`).
 - Whether lessons also build for the browser.
 
