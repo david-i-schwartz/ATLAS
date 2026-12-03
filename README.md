@@ -2,7 +2,7 @@
 
 Game programming tutorials and examples from RIT's School of Interactive Games and Media, being rebuilt into one connected tutorial.
 
-**Status: early skeleton.** No lessons have been rebuilt yet.
+**Status: early.** The graphics core has a first version ([`core/`](core/)); no lessons have been rebuilt yet.
 
 ## What this is
 
