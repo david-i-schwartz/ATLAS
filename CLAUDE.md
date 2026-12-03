@@ -22,14 +22,14 @@ Do not reopen these without Dave.
 - The graphics core is the smallest one (Dave, 2026-12-01): shapes, colour and style, time, window and input, the transform stack, cameras, scene nodes, depth, a few GUI widgets, and keyboard and mouse events. Meshes, lights, images and fonts stay on the openFrameworks engine only until the Vulkan core needs them. `core/API-DRAFT.md` lists the calls.
 - The core exposes glm types directly (`glm::vec2`, `glm::vec3`, `glm::mat4`, `glm::quat`); it does not wrap them (Dave, 2026-12-01).
 - Lessons and the graphics core build with CMake. Visual Studio solutions are generated from CMake, not kept in the repository (Dave, 2026-12-02, taking Claude's recommendation: it is the one setup that also builds in CI on Linux). `course/igme309` is the exception: its examples keep using the openFrameworks Project Generator, as the course does.
+- The openFrameworks engine is linked through openFrameworks' own CMake files (`of_add_app`), which were added on 2026-10-30 and are in the nightly packages but not in 0.12.1. ATLAS lessons use a nightly package until 0.12.2 is released, then pin to 0.12.2 (Dave, 2026-12-03). `course/igme309` stays on 0.12.1. Do not write a separate CMake build of openFrameworks.
 
 ## Not decided yet
 
 Ask Dave. Do not assume an answer.
 
-- The exact signatures of the core's calls (the scope is decided; see above).
+- The exact signatures of the core's calls (the scope is decided; see above). `core/include/atlas/core.h` is the proposal; Dave has not gone through it call by call, and no real openFrameworks build has checked it.
 - Compilers and platforms (so far: Visual Studio 2022 on Windows for the course, g++ on Linux in CI).
-- How the openFrameworks engine is linked from a CMake build. openFrameworks is built around its own Project Generator; check what the 0.12.1 release offers before choosing, and do not patch openFrameworks to make it fit.
 - The lesson data file format (YAML is proposed in `tree/README.md`).
 - Whether lessons also build for the browser.
 

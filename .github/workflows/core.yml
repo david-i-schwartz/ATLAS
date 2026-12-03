@@ -1,0 +1,22 @@
+name: Graphics core
+
+on:
+  push:
+    paths: ["core/**", "CMakeLists.txt", "course/igme309/tools/ofstub/**", ".github/workflows/core.yml"]
+  pull_request:
+    paths: ["core/**", "CMakeLists.txt", "course/igme309/tools/ofstub/**", ".github/workflows/core.yml"]
+
+# The check build: core/of/ compiled with CMake against the openFrameworks API stub
+# (course/igme309/tools/ofstub) under ASan/UBSan, then the core's tests and the demo run headless.
+# This does NOT build with real openFrameworks; that build is run by hand (see core/README.md).
+jobs:
+  check-build-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-check -DATLAS_ENGINE=stub -DATLAS_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build build-check --parallel
+      - name: Test
+        run: ctest --test-dir build-check --output-on-failure
