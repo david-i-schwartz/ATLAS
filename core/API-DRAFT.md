@@ -1,6 +1,6 @@
 # Graphics core: API draft, from the IGME 309 examples
 
-Scope decided by Dave on 2026-12-01 (recorded in `CLAUDE.md`): the smallest core, which is the first table below plus cameras, scene nodes, depth, a few GUI widgets and events from the third table; meshes, lights, images and fonts stay openFrameworks-only for now. The core exposes glm types directly. The exact signatures are still to be written, as `core/of/` is built.
+Scope decided by Dave on 2026-12-01 (recorded in `CLAUDE.md`): the smallest core, which is the first table below plus cameras, scene nodes, depth, a few GUI widgets and events from the third table; meshes, lights, images and fonts stay openFrameworks-only for now. The core exposes glm types directly. The proposed signatures are now in [`include/atlas/core.h`](include/atlas/core.h) (2026-12-03), implemented over openFrameworks in `core/of/`; see [`README.md`](README.md). This page stays as the record of how the scope was chosen.
 
 The 29 IGME 309 examples in `course/igme309/` all draw through one header, `course/igme309/igme/draw.h` (namespace `igme`, about 120 lines over openFrameworks). This page records what that header offers, which examples get by on it alone, and what the rest still reach into openFrameworks for. The second list is the real question: what the core must add before concept lessons can be written against it with no `ofMain.h` in sight.
 
