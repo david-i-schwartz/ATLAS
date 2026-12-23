@@ -4,7 +4,7 @@ Read this before doing anything in this repository.
 
 ## What this repo is
 
-ATLAS is the rebuild of RIT IGM's game programming tutorials into one connected tutorial with a skill tree. The owner and reviewer is Dave (David I. Schwartz). The original material is about 720 repositories in `github.com/IGME-RIT`, indexed by two Google Docs:
+ATLAS is the rebuild of RIT IGM's game programming tutorials into one connected library of C++ examples with a skill tree. A separate browser app (HTML and JavaScript, not built yet) teaches the game physics topics; the examples here show the same ideas in C++. The owner and reviewer is Dave (David I. Schwartz). The original material is about 720 repositories in `github.com/IGME-RIT`, indexed by two Google Docs:
 
 - Main index: https://docs.google.com/document/d/1EKs9Ygo_ZQgcp35BbByWP6Qgha-rw2FpL-B5Bq4IchM/edit
 - Physics Extras: https://docs.google.com/document/d/1nEZmMIvhlc_5_-0gXTH4BelhzFEg4vB3fk_TF0OucUc/edit
@@ -14,6 +14,8 @@ ATLAS is the rebuild of RIT IGM's game programming tutorials into one connected 
 Do not reopen these without Dave.
 
 - This repository is the home of the rebuild.
+- The browser teaches, and C++ shows the code (Dave, 2026-12-23). Game physics tutorials live in the browser app, and ATLAS holds matching C++ examples. So a concept lesson on physics, math or collision is now an example: code, tests and a short README, not a full lesson page. Everything else (data structures, AI, the graphics path and the C++ language lessons) was not part of this decision and stays as planned.
+- The physics topics do not need the Vulkan core (Dave, 2026-12-23). Do not hold an example for it. The core's two-engine design stays.
 - Nothing from the original material is dropped for now.
 - Concept lessons (physics, math, collision, data structures, AI) draw only through the graphics core. They never include or call OpenGL, Vulkan or openFrameworks directly.
 - The graphics core is one small API with two engines underneath: openFrameworks and a separate Vulkan core that lives in this repo.
@@ -31,7 +33,8 @@ Ask Dave. Do not assume an answer.
 - The exact signatures of the core's calls (the scope is decided; see above). `core/include/atlas/core.h` is the proposal; Dave has not gone through it call by call, and no real openFrameworks build has checked it.
 - Compilers and platforms (so far: Visual Studio 2022 on Windows for the course, g++ on Linux in CI).
 - The lesson data file format (YAML is proposed in `tree/README.md`).
-- Whether lessons also build for the browser.
+- How a browser scene and its C++ examples are linked. Proposed: through the ids in `tree/`, with one shared file of test cases that both sides pass.
+- Whether other lessons also build for the browser. The physics, math and collision examples don't need to, because the browser app covers those topics.
 
 ## Sources
 
@@ -53,6 +56,6 @@ Ask Dave. Do not assume an answer.
 
 1. It builds.
 2. Its tests pass, and the tests check the idea (for example, a collision test's known hit and miss cases), not only that the program starts.
-3. Its page explains the idea in plain language, with terms defined on first use.
+3. For a physics, math or collision example, a short README says what it shows, how to build it and what to try; the browser app explains the idea. For any other lesson, its page explains the idea in plain language, with terms defined on first use.
 4. Its data file in `tree/` is filled in: what it requires, what it teaches, its sources and its status.
 5. The pull request lists what was ported, what was fixed and what was not verified.
