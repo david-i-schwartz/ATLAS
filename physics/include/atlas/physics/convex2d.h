@@ -9,6 +9,8 @@
 // inside it exactly when a and b overlap. For boxes and polygons, overlap2d.h gives the same answers.
 #include "atlas/physics/overlap2d.h"
 #include "atlas/physics/shapes.h"
+#include <type_traits>
+#include <utility>
 
 namespace atlas { namespace physics {
 
@@ -118,7 +120,8 @@ template <class A, class B> Hit epa(const A& a, const B& b, std::vector<glm::vec
 } // namespace detail
 
 // The Hit means the same as in overlap2d.h: moving b by n * depth separates them.
-template <class A, class B> std::optional<Hit> overlapConvex(const A& a, const B& b) {
+template <class A, class B> std::enable_if_t<std::is_same<decltype(center(std::declval<A>())), glm::vec2>::value, std::optional<Hit>>
+overlapConvex(const A& a, const B& b) {
     detail::Gjk g = detail::gjk(a, b);
     if (!g.touch) return std::nullopt;
     if (g.around.empty()) return Hit{ g.d, 0.0f };

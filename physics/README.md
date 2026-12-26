@@ -27,6 +27,9 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`particles.h`](include/atlas/physics/particles.h) | `Particles`, `Emitter`, `Swirl`, and `Gusts`: sparks, smoke, snow, and leaves, in 2-D or 3-D |
 | [`body3d.h`](include/atlas/physics/body3d.h) | `Body3`: a 3-D body that turns with a quaternion, and keeps its angular momentum as it tumbles |
 | [`contacts3d.h`](include/atlas/physics/contacts3d.h) | `overlap` and `contacts` for turned 3-D boxes, with all 15 directions of the gap test |
+| [`convex3d.h`](include/atlas/physics/convex3d.h) | `closestConvex(a, b)`: the closest points of any two convex shapes, in 2-D or 3-D. `overlapConvex(a, b)` in 3-D, with GJK and EPA. It adds `Cylinder` and `Ellipsoid` |
+| [`hull.h`](include/atlas/physics/hull.h) | `hull(points)`: the smallest convex shape around some points, in 2-D or 3-D |
+| [`moving.h`](include/atlas/physics/moving.h) | `firstTouch`: when two convex shapes that move and turn first touch |
 | [`world3d.h`](include/atlas/physics/world3d.h) | `World3`: the same as `World`, for 3-D boxes |
 | [`joints3d.h`](include/atlas/physics/joints3d.h) | `Joint3`: the same as `Joint`, plus balls |
 
@@ -181,6 +184,22 @@ if (auto found = tree.cast(down, [&](int i, const Ray<glm::vec3>& ray) { return 
 | The closest points, such as the nearest pickup | `KdTree` |
 | Pairs among fewer than about 50 things | `everyPair` |
 
+Any convex shape can be tested against any other. Here a thrown, spinning rock meets a post:
+
+```cpp
+#include "atlas/physics/moving.h"
+using namespace atlas::physics;
+
+Hull rock = hull({ {0, 0, 0}, {0.3f, 0, 0.1f}, {0.1f, 0.4f, 0}, {0.2f, 0.1f, 0.3f}, {0.1f, 0.1f, 0.1f} });     // the last one is inside, so it is dropped
+Cylinder post{ {4, -1, 0}, {4, 2, 0}, 0.1f };
+Motion<glm::vec3> thrown{ {30, 1, 0}, {0, 0, 12} };                         // velocity, and spin
+if (auto hit = firstTouch(rock, thrown, post, {}, 0.5f)) {
+    rock = moved(rock, thrown, hit->time);                                  // it now almost touches the post at hit->p
+}
+```
+
+To add your own shape, write `center` and `farthest` beside it, and for `firstTouch`, `moved` and `size` as well.
+
 Particles don't touch each other, so there can be many of them. This is smoke:
 
 ```cpp
@@ -228,9 +247,9 @@ If your own project includes `<windows.h>`, define `NOMINMAX` before it. Otherwi
 GitHub builds the library and runs every test after each change: on Linux with g++ and clang++, and on Windows with Visual Studio 2022 and 2026, in Debug and Release.
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. The closest points of two convex shapes are proven by a plane that fits between them, and a hull by finding that it is closed and that no point sticks out. `firstTouch` is compared with small steps, and with the exact sweep of two upright boxes. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
 
-Cloth that hits itself, limits on how far a ball joint bends, a 3-D `World` with shapes other than boxes, contact points for capsules, and 3-D convex shapes in general. No example draws with these headers yet.
+Cloth that hits itself, limits on how far a ball joint bends, a 3-D `World` with shapes other than boxes, and contact points for capsules, hulls, and other round or odd 3-D shapes. The two `World`s test every pair, and don't use the grid, the trees, or the sweeps yet. No example draws with these headers yet.
