@@ -11,6 +11,7 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`contacts2d.h`](include/atlas/physics/contacts2d.h) | `contacts(a, b)`: the one or two points where two shapes touch, found by clipping |
 | [`body2d.h`](include/atlas/physics/body2d.h) | `Body`: a `Mover` that can also spin, and a push at any point of it |
 | [`friction2d.h`](include/atlas/physics/friction2d.h) | `collide`: one hit with bounce, spin, and friction, all solved together |
+| [`world2d.h`](include/atlas/physics/world2d.h) | `World`: boxes and circles that fall, slide, rest, and stack |
 
 ```cpp
 #include "atlas/physics/bounce2d.h"
@@ -43,6 +44,21 @@ if (auto c = contacts(crate, ground)) {
 }
 ```
 
+Or let a `World` do all of it, for many boxes and circles at once:
+
+```cpp
+#include "atlas/physics/world2d.h"
+using namespace atlas::physics;
+
+World world;
+world.solids.push_back(makeBox({0.0f, -1.0f}, {9.0f, 1.0f}, 0.0f));         // mass 0: a floor
+for (int k = 0; k < 5; ++k) world.solids.push_back(makeBox({0.0f, k + 0.5f}, {0.5f, 0.5f}, 10.0f));
+world.solids.push_back(makeCircle({3.0f, 2.0f}, 0.5f, 5.0f));
+for (int i = 0; i < 240; ++i) world.step(1.0f / 60.0f);                     // 4 seconds: the stack stands still
+```
+
+A `World` gives a close answer, not an exact one. A tall stack, a leaning one, or a heavy crate on light ones needs a shorter step or more passes. It tests every pair, and it does not catch fast, small shapes that jump past each other between steps.
+
 With friction, the simple rule for restitution can add a little energy in some hits. The tutorial's scene Friction in a Hit shows one.
 
 [Game Physics Tutorial](https://david-i-schwartz.github.io/engineeringification/game-physics/) teaches these ideas in the browser. This code is the C++ side.
@@ -62,9 +78,9 @@ If CMake can't find glm, add `-DATLAS_GLM_DIR=<folder that holds glm/glm.hpp>` t
 ## How it is checked
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
 
-Resting and stacking, GJK and EPA, and 3-D shapes. No example draws with these headers yet.
+GJK and EPA, and 3-D shapes. No example draws with these headers yet.
