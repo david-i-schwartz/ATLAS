@@ -13,7 +13,8 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`contacts2d.h`](include/atlas/physics/contacts2d.h) | `contacts(a, b)`: the one or two points where two shapes touch, found by clipping |
 | [`body2d.h`](include/atlas/physics/body2d.h) | `Body`: a `Mover` that can also spin, and a push at any point of it |
 | [`friction2d.h`](include/atlas/physics/friction2d.h) | `collide`: one hit with bounce, spin, and friction, all solved together |
-| [`world2d.h`](include/atlas/physics/world2d.h) | `World`: boxes and circles that fall, slide, rest, and stack |
+| [`world2d.h`](include/atlas/physics/world2d.h) | `World`: boxes and circles that fall, slide, rest, and stack, with joints between them |
+| [`joints2d.h`](include/atlas/physics/joints2d.h) | `Joint`: rods, cords, and hinges with angle limits and motors |
 | [`sweep2d.h`](include/atlas/physics/sweep2d.h) | `sweep`: when a fast upright box first touches another, so that it can't jump past a thin wall |
 | [`pairs2d.h`](include/atlas/physics/pairs2d.h) | Which pairs are close enough to test: every pair, a grid, or a quadtree |
 | [`closest.h`](include/atlas/physics/closest.h) | `closest(a, b)`: the closest point of a shape, or the closest pair of points on two shapes |
@@ -23,6 +24,7 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`body3d.h`](include/atlas/physics/body3d.h) | `Body3`: a 3-D body that turns with a quaternion, and keeps its angular momentum as it tumbles |
 | [`contacts3d.h`](include/atlas/physics/contacts3d.h) | `overlap` and `contacts` for turned 3-D boxes, with all 15 directions of the gap test |
 | [`world3d.h`](include/atlas/physics/world3d.h) | `World3`: the same as `World`, for 3-D boxes |
+| [`joints3d.h`](include/atlas/physics/joints3d.h) | `Joint3`: the same as `Joint`, plus balls |
 
 ```cpp
 #include "atlas/physics/bounce2d.h"
@@ -107,6 +109,22 @@ This has no friction, and a thin or sharp shape can still poke through between t
 | `stepSpringsImplicit` | Stiff springs at 60 steps a second | It damps the motion, more so with a longer `dt` |
 | `stepFixedLengths` | Ropes that must not stretch | Few passes or a heavy weight still let it stretch |
 
+Joints hold solids together. This rope bridge hangs between two pins:
+
+```cpp
+World world;
+world.passes = 30;
+world.solids.push_back(makePin({0, 0}));                                    // solid 0
+for (int i = 0; i < 10; ++i) {                                              // planks 1 to 10, end to end
+    world.solids.push_back(makeBox({0.4f * i + 0.2f, 0}, {0.2f, 0.05f}, 2.0f));
+    world.addHinge(i, i + 1, {0.4f * i, 0});
+}
+world.solids.push_back(makePin({4.2f, 0}));                                 // solid 11
+world.addCord(11, 10, {4.2f, 0}, {4, 0}, 0.4f);                             // some slack: a tight, straight bridge can't hold weight
+```
+
+`addRod` keeps two points at one distance, and `World3` also has `addBall`. A hinge can have limits and a motor: `world.addHinge(a, b, p).motorTorque = 5.0f`. Two solids that share a joint pass through each other, unless you set `collide`. Joints are close, not exact: when a long chain whips around, its links can part by a few percent of their length, and it loses energy. Shorter steps help with both.
+
 With friction, the simple rule for restitution can add a little energy in some hits. The tutorial's scene Friction in a Hit shows one.
 
 [Game Physics Tutorial](https://david-i-schwartz.github.io/engineeringification/game-physics/) teaches these ideas in the browser. This code is the C++ side.
@@ -149,9 +167,9 @@ If your own project includes `<windows.h>`, define `NOMINMAX` before it. Otherwi
 GitHub builds the library and runs every test after each change: on Linux with g++ and clang++, and on Windows with Visual Studio 2022 and 2026, in Debug and Release.
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
 
-Joints, cloth that hits itself, a 3-D `World` with shapes other than boxes, contact points for capsules, and 3-D convex shapes in general. No example draws with these headers yet.
+Cloth that hits itself, limits on how far a ball joint bends, a 3-D `World` with shapes other than boxes, contact points for capsules, and 3-D convex shapes in general. No example draws with these headers yet.
