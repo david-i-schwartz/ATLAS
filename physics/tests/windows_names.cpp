@@ -16,6 +16,7 @@
 #include "atlas/physics/overlap2d.h"
 #include "atlas/physics/overlap3d.h"
 #include "atlas/physics/pairs2d.h"
+#include "atlas/physics/particles.h"
 #include "atlas/physics/rays.h"
 #include "atlas/physics/shapes.h"
 #include "atlas/physics/shapes2d.h"
