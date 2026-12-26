@@ -38,7 +38,7 @@ add_executable(atlas_test_physics
     tests/test_hull.cpp
     tests/test_convex3d.cpp
     tests/test_moving.cpp
-    tests/test_fast.cpp tests/test_shapes3.cpp
+    tests/test_fast.cpp tests/test_shapes3.cpp tests/test_ball_limits.cpp
     tests/test_browser_cases.cpp)
 # core/include is only for the small test framework, atlas/test.h
 target_include_directories(atlas_test_physics PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../core/include)

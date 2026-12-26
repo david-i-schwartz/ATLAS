@@ -141,7 +141,7 @@ world.solids.push_back(makePin({4.2f, 0}));                                 // s
 world.addCord(11, 10, {4.2f, 0}, {4, 0}, 0.4f);                             // some slack: a tight, straight bridge can't hold weight
 ```
 
-`addRod` keeps two points at one distance, and `World3` also has `addBall`. A hinge can have limits and a motor: `world.addHinge(a, b, p).motorTorque = 5.0f`. Two solids that share a joint pass through each other, unless you set `collide`. Joints are close, not exact: when a long chain whips around, its links can part by a few percent of their length, and it loses energy. Shorter steps help with both.
+`addRod` keeps two points at one distance, and `World3` also has `addBall`. A ball joint can have limits, for a shoulder or a neck: `world.addBall(body, arm, p, {1, 0, 0}, 1.4f, 0.8f)` lets the arm bend up to 1.4 radians away from where it starts, and twist up to 0.8 either way. A hinge can have limits and a motor: `world.addHinge(a, b, p).motorTorque = 5.0f`. Two solids that share a joint pass through each other, unless you set `collide`. Joints are close, not exact: when a long chain whips around, its links can part by a few percent of their length, and it loses energy. Shorter steps help with both.
 
 With friction, the simple rule for restitution can add a little energy in some hits. The tutorial's scene Friction in a Hit shows one.
 
@@ -263,4 +263,4 @@ GitHub builds the library and runs every test after each change: on Linux with g
 
 ## Not here yet
 
-Cloth that hits itself, limits on how far a ball joint bends, cylinders and ellipsoids in `World3`, and solids made of several shapes. A ball or a capsule rolls forever on a level floor, because nothing slows its roll. No example draws with these headers yet.
+Cloth that hits itself, friction in joints, cylinders and ellipsoids in `World3`, and solids made of several shapes. A ball or a capsule rolls forever on a level floor, because nothing slows its roll. No example draws with these headers yet.

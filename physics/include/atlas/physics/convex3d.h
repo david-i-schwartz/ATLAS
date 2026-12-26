@@ -98,7 +98,7 @@ template <class V> void keepNearest(Nearest<V>& s) {
     Nearest<V> best;
     double bestLength = std::numeric_limits<double>::infinity();
     for (int choice = 1; choice < 1 << n; ++choice) {
-        int used[4], count = 0;
+        int used[4] = {}, count = 0;
         for (int k = 0; k < n; ++k) if (choice >> k & 1) used[count++] = k;
         // The closest point is p0 + x1 e1 + x2 e2 + ..., and it is square to every edge e.
         D p0 = s.at[used[0]].w, e[3];
