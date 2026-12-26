@@ -4,6 +4,7 @@
 #include "atlas/physics/convex2d.h"
 #include "atlas/physics/friction2d.h"
 #include "atlas/physics/pairs2d.h"
+#include "atlas/physics/springs.h"
 #include "atlas/physics/steps.h"
 #include "atlas/physics/sweep2d.h"
 #include "atlas/physics/world2d.h"
@@ -245,5 +246,33 @@ TEST_CASE(browser_pair_cases) {
             for (Pair p : close) if (overlap(discs[p.first], discs[p.second])) got.push_back(p);
             CHECK(got == want);
         }
+    }
+}
+
+TEST_CASE(browser_rope_and_cloth_cases) {
+    auto rows = load("ropes.txt");
+    CHECK(rows.size() == 24);
+    for (auto& c : rows) {
+        std::size_t at = 0;
+        auto next = [&] { return c[at++]; };
+        bool lengths = next() == 2.0f;
+        float dt = next();
+        int passes = int(next()), steps = int(next());
+        float k = next(), damp = next();
+        Net<vec2> net;
+        net.air = next();
+        net.wind.x = next();
+        for (int n = int(next()); n > 0; --n) {
+            NetPoint<vec2> p;
+            p.x.x = next(); p.x.y = next(); p.v.x = next(); p.v.y = next(); p.im = next();
+            net.points.push_back(p);
+        }
+        for (int n = int(next()); n > 0; --n) {
+            Spring s;
+            s.a = int(next()); s.b = int(next()); s.rest = next(); s.push = next() == 1.0f; s.k = k; s.c = damp;
+            net.springs.push_back(s);
+        }
+        for (int i = 0; i < steps; ++i) lengths ? stepFixedLengths(net, dt, passes) : stepSprings(net, dt);
+        for (const NetPoint<vec2>& p : net.points) { CHECK_NEAR(p.x.x, next(), 1e-3); CHECK_NEAR(p.x.y, next(), 1e-3); }
     }
 }
