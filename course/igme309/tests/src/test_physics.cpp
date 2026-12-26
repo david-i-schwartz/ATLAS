@@ -41,6 +41,21 @@ TEST_CASE(energy_drift_ranks_the_integrators_on_an_orbit) {
     CHECK(drift[0] > drift[1]);               // explicit Euler gains energy; semi-implicit is symplectic
     CHECK(drift[1] < 0.05f); CHECK(drift[2] < 0.05f); CHECK(drift[3] < 0.01f);
 }
+TEST_CASE(on_a_spring_explicit_euler_grows_and_semi_implicit_has_a_step_limit) {
+    const float K = 16;
+    auto a = [&](glm::vec2 p) { return glm::vec2(-K * p.x, 0); };
+    auto biggest = [&](igme::Integrator which, float h, int n) {
+        igme::Body2 b; b.p = { 2, 0 }; b.v = { 0, 0 }; float top = 0;
+        for (int i = 0; i < n; i++) { igme::step(which, b, h, a); top = std::max(top, std::fabs(b.p.x)); }
+        return top;
+    };
+    const float h = 0.05f;                                                    // w h = 0.2, for 6 seconds
+    CHECK_NEAR(biggest(igme::Integrator::Euler, h, 120), 17.86, 0.05);        // energy grows by (1 + w^2 h^2) on every step
+    CHECK(biggest(igme::Integrator::SemiImplicit, h, 120) < 2.05f);
+    CHECK(biggest(igme::Integrator::Verlet, h, 120) < 2.001f); CHECK(biggest(igme::Integrator::RK4, h, 120) < 2.001f);
+    CHECK(biggest(igme::Integrator::SemiImplicit, 1.9f / 4, 100) < 10);       // just inside w h < 2
+    CHECK(biggest(igme::Integrator::SemiImplicit, 2.1f / 4, 100) > 1e6f);     // just outside
+}
 TEST_CASE(sat_agrees_with_the_geometric_reference) {
     for (int i = 0; i < 500; i++) {
         igme::Poly A = igme::makeBox({ ofRandom(-50, 50), ofRandom(-50, 50) }, { ofRandom(5, 40), ofRandom(5, 40) }, ofRandom(0, 180));
