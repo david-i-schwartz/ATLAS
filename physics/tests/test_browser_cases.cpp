@@ -3,6 +3,7 @@
 #include "atlas/physics/contacts2d.h"
 #include "atlas/physics/friction2d.h"
 #include "atlas/physics/steps.h"
+#include "atlas/physics/world2d.h"
 #include "atlas/test.h"
 #include <fstream>
 #include <sstream>
@@ -99,4 +100,36 @@ TEST_CASE(browser_friction_cases) {
         for (int i = 0; i < 6; ++i) CHECK_NEAR(have[i], c[21 + i], 2e-3 * std::max(1.0f, std::abs(c[21 + i])));
     }
     CHECK(grips > 50 && grips < 150);
+}
+
+// One step of a stack, from a moment in the middle of a run.
+TEST_CASE(browser_stack_cases) {
+    auto rows = load("stack.txt");
+    CHECK(rows.size() == 60);
+    for (auto& c : rows) {
+        const float* q = c.data();
+        auto next = [&] { return *q++; };
+        World w;
+        float dt = next();
+        w.passes = int(next());
+        w.friction = next();
+        w.restitution = next();
+        w.calm = next();
+        w.share = next();
+        w.allowed = next();
+        w.solids.resize(std::size_t(next()));
+        for (Solid& s : w.solids)
+            for (float* f : { &s.x.x, &s.x.y, &s.v.x, &s.v.y, &s.half.x, &s.half.y, &s.angle, &s.w, &s.invMass, &s.invInertia }) *f = next();
+        w.touches.resize(std::size_t(next()));
+        for (Touch& t : w.touches) {
+            t.a = int(next());
+            t.b = int(next());
+            for (float* f : { &t.p.x, &t.p.y, &t.jn, &t.jt }) *f = next();
+        }
+        w.step(dt);
+        CHECK(w.touches.size() == std::size_t(next()));
+        for (Solid& s : w.solids)
+            for (float f : { s.x.x, s.x.y, s.v.x, s.v.y, s.w }) CHECK_NEAR(f, next(), 5e-3);
+        CHECK(q == c.data() + c.size());
+    }
 }
