@@ -6,7 +6,8 @@ on:
   pull_request:
     paths: ["physics/**", "core/include/atlas/test.h", ".github/workflows/physics.yml"]
 
-# Builds the headers in physics/ with their tests under ASan/UBSan, then runs the tests. No openFrameworks needed.
+# Builds the headers in physics/ with their tests, then runs the tests. No openFrameworks needed.
+# Linux uses g++ and clang++ with ASan/UBSan. Windows uses Visual Studio 2022 and 2026.
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -23,3 +24,31 @@ jobs:
         run: cmake --build build-physics --parallel
       - name: Test
         run: ctest --test-dir build-physics --output-on-failure
+
+  windows:
+    name: windows (${{ matrix.vs }}, ${{ matrix.config }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        vs: [VS 2022, VS 2026]
+        config: [Debug, Release]
+        include:
+          - vs: VS 2022
+            os: windows-2022
+          - vs: VS 2026
+            os: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get glm
+        uses: actions/checkout@v4
+        with:
+          repository: g-truc/glm
+          ref: 1.0.3
+          path: glm-source
+      - name: Configure
+        run: cmake -S physics -B build-physics -DATLAS_GLM_DIR="${{ github.workspace }}/glm-source"
+      - name: Build
+        run: cmake --build build-physics --config ${{ matrix.config }} --parallel
+      - name: Test
+        run: ctest --test-dir build-physics -C ${{ matrix.config }} --output-on-failure

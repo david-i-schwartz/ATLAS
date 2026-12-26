@@ -7,7 +7,7 @@ using namespace atlas::physics;
 using glm::vec2;
 using glm::vec3;
 
-template <class V> V anywhere(Random& r, float size) { V v; for (int k = 0; k < V::length(); ++k) v[k] = r(-size, size); return v; }
+template <class V> V anywhere(Random& r, float size) { V v(0.0f); for (int k = 0; k < V::length(); ++k) v[k] = r(-size, size); return v; }
 inline glm::quat turned(Random& r) { return glm::normalize(glm::quat(r(-1, 1), r(-1, 1), r(-1, 1), r(-1, 1))); }
 inline Box3 anyBox(Random& r) { return { anywhere<vec3>(r, 1), { r(0.2f, 1), r(0.2f, 1), r(0.2f, 1) }, turned(r) }; }
 inline Triangle3 anyTriangle(Random& r) { return { anywhere<vec3>(r, 1.5f), anywhere<vec3>(r, 1.5f), anywhere<vec3>(r, 1.5f) }; }

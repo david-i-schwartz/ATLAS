@@ -135,7 +135,18 @@ ctest --test-dir build-physics -C Release --output-on-failure
 
 If CMake can't find glm, add `-DATLAS_GLM_DIR=<folder that holds glm/glm.hpp>` to the first line.
 
+On Windows, get glm first, and tell CMake where it is. The other two lines stay the same.
+
+```
+git clone --depth 1 --branch 1.0.3 https://github.com/g-truc/glm C:/glm
+cmake -S physics -B build-physics -DATLAS_GLM_DIR=C:/glm
+```
+
+If your own project includes `<windows.h>`, define `NOMINMAX` before it. Otherwise its `min` and `max` macros break `std::min` and `std::max`.
+
 ## How it is checked
+
+GitHub builds the library and runs every test after each change: on Linux with g++ and clang++, and on Windows with Visual Studio 2022 and 2026, in Debug and Release.
 
 - **Known answers**, worked out by hand.
 - **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
