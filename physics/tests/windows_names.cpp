@@ -20,6 +20,7 @@
 #include "atlas/physics/shapes.h"
 #include "atlas/physics/shapes2d.h"
 #include "atlas/physics/springs.h"
+#include "atlas/physics/steering.h"
 #include "atlas/physics/steps.h"
 #include "atlas/physics/sweep2d.h"
 #include "atlas/physics/world2d.h"

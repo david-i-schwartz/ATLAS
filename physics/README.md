@@ -21,6 +21,7 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`rays.h`](include/atlas/physics/rays.h) | `cast(ray, shape)`: what a ray hits, how far away, and which way the surface faces |
 | [`overlap3d.h`](include/atlas/physics/overlap3d.h) | `overlap` for spheres and capsules, against each other, triangles, and 3-D boxes |
 | [`springs.h`](include/atlas/physics/springs.h) | `Net`: ropes and cloth, in 2-D or 3-D, with three ways to step them. `longestStep` says how long a step the springs can take |
+| [`steering.h`](include/atlas/physics/steering.h) | `Agent`: characters that seek, flee, arrive, chase, dodge, follow a path, and move in flocks, in 2-D or 3-D |
 | [`body3d.h`](include/atlas/physics/body3d.h) | `Body3`: a 3-D body that turns with a quaternion, and keeps its angular momentum as it tumbles |
 | [`contacts3d.h`](include/atlas/physics/contacts3d.h) | `overlap` and `contacts` for turned 3-D boxes, with all 15 directions of the gap test |
 | [`world3d.h`](include/atlas/physics/world3d.h) | `World3`: the same as `World`, for 3-D boxes |
@@ -141,6 +142,19 @@ if (auto hit = cast(ray, Box3{ {0, 1, 0}, glm::vec3(0.5f) })) {
 }
 ```
 
+Steering gives characters somewhere to go. Each behavior is an acceleration, and `move` keeps it within what the character can do:
+
+```cpp
+#include "atlas/physics/steering.h"
+using namespace atlas::physics;
+
+std::vector<Agent<glm::vec2>> birds(50);                                    // put them where you like
+std::vector<glm::vec2> push = flock(birds);
+for (int i = 0; i < 50; ++i) move(birds[i], push[i] + 0.5f * seek(birds[i], goal), 1.0f / 60);
+```
+
+`avoid` steers around round obstacles, moving or still. It only nudges, so a crowd can still squeeze somebody. When touching must be impossible, use `World`.
+
 ## Build and test
 
 It needs CMake 3.22 and glm (`apt install libglm-dev` on Ubuntu). It does not need openFrameworks.
@@ -167,7 +181,7 @@ If your own project includes `<windows.h>`, define `NOMINMAX` before it. Otherwi
 GitHub builds the library and runs every test after each change: on Linux with g++ and clang++, and on Windows with Visual Studio 2022 and 2026, in Debug and Release.
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
