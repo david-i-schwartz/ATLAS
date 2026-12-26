@@ -1,11 +1,12 @@
 #pragma once
 // atlas/physics/world3d.h -- 3D boxes that fall, tumble, slide, rest, and stack, and joints that hold them together.
 //
-// This is world2d.h again with one more dimension, and the same limits: the answer is close, not exact, it
-// tests every pair, and fast, small boxes can jump past each other between steps.
+// This is world2d.h again with one more dimension: the answer is close, not exact, a tree finds the solids that are close
+// together, and a fast solid is stopped at what it hits on the way.
 #include "atlas/physics/body3d.h"
 #include "atlas/physics/contacts3d.h"
 #include "atlas/physics/joints3d.h"
+#include "atlas/physics/world2d.h"
 
 namespace atlas { namespace physics {
 
@@ -25,6 +26,18 @@ inline Solid3 makeBox3(glm::vec3 center, glm::vec3 half, float mass, glm::quat q
 // A fixed point with no size, to hang things from. Nothing hits it.
 inline Solid3 makePin3(glm::vec3 at) { return makeBox3(at, glm::vec3(0.0f), 0.0f); }
 inline bool isPin(const Solid3& s) { return s.half == glm::vec3(0.0f); }
+
+inline Bounds3 bounds(const Solid3& s) { return bounds(Box3{ s.x, s.half, s.q }); }
+
+// Half of the thinnest way through it, how far it reaches from its center, and a copy with every side moved in.
+inline float thinnest(const Solid3& s) { return std::min(s.half.x, std::min(s.half.y, s.half.z)); }
+inline float widest(const Solid3& s) { return glm::length(s.half); }
+inline Solid3 smaller(Solid3 s, float by) { s.half -= by; return s; }
+
+// When do two solids first touch, if they keep their speeds? See moving.h.
+inline std::optional<FirstTouch<glm::vec3>> firstTouch(const Solid3& a, const Solid3& b, float dt, float close = 1e-3f) {
+    return firstTouch(Box3{ a.x, a.half, a.q }, Motion<glm::vec3>{ a.v, a.w }, Box3{ b.x, b.half, b.q }, Motion<glm::vec3>{ b.v, b.w }, dt, close);
+}
 
 // One point where two solids touch, and the pushes there.
 struct Touch3 {
@@ -50,6 +63,7 @@ struct World3 {
     float share = 0.2f;             // how much of the overlap to fix in each step
     float allowed = 0.005f;         // overlap to leave alone (m), so that resting solids keep touching
     float sameWithin = 0.05f;       // a point that moved less than this (m) is the same point as a step ago
+    bool lookAhead = true;          // check the paths of fast solids
 
     void step(float dt) {
         turnsInto.clear();
@@ -57,6 +71,7 @@ struct World3 {
             if (s.invMass > 0.0f) s.v += gravity * dt;
             turnsInto.push_back(worldInvInertia(s));
         }
+        findHeld();
         findTouches(dt);
         for (Joint3& j : joints) j.prepare(solids[j.a], solids[j.b], turnsInto[j.a], turnsInto[j.b], dt, share);
         for (const Touch3& c : touches) push(c, c.n * c.jn + c.t * c.jt.x + c.u * c.jt.y);     // start from the last step's pushes
@@ -64,9 +79,10 @@ struct World3 {
             for (Joint3& j : joints) j.visit(solids[j.a], solids[j.b], turnsInto[j.a], turnsInto[j.b]);
             for (Touch3& c : touches) visit(c);         // after the joints, so that nothing sinks into the floor
         }
-        for (Solid3& s : solids) {
-            s.x += s.v * dt;
-            turn(s, dt);
+        std::vector<float> time = timeToMove(dt);
+        for (std::size_t i = 0; i < solids.size(); ++i) {
+            solids[i].x += solids[i].v * time[i];
+            turn(solids[i], time[i]);
         }
     }
 
@@ -110,13 +126,23 @@ private:
         joints.push_back(j);
         return joints.back();
     }
-    bool heldApart(int a, int b) const {        // joined solids pass through each other, unless the joint says otherwise
-        for (const Joint3& j : joints) if (!j.collide && ((j.a == a && j.b == b) || (j.a == b && j.b == a))) return true;
-        return false;
-    }
+    std::vector<Pair> held;                 // joined solids pass through each other, unless the joint says otherwise
     std::vector<glm::mat3> turnsInto;       // for each solid, the matrix that turns angular momentum into spin
 
-    glm::vec3 parting(const Touch3& c) const { return velocityAt(solids[c.b], c.p) - velocityAt(solids[c.a], c.p); }
+    void findHeld() {
+        held.clear();
+        for (const Joint3& j : joints) if (!j.collide) held.push_back(std::minmax(j.a, j.b));
+        std::sort(held.begin(), held.end());
+    }
+    bool mayHit(int i, int j) const {
+        const Solid3 &a = solids[i], &b = solids[j];
+        if (a.invMass + b.invMass == 0.0f && a.invMoments + b.invMoments == glm::vec3(0.0f)) return false;
+        return !isPin(a) && !isPin(b) && !std::binary_search(held.begin(), held.end(), Pair(std::minmax(i, j)));
+    }
+
+    glm::vec3 parting(const Touch3& c) const {
+        return velocityAt(solids[c.b], c.p) - velocityAt(solids[c.a], c.p);
+    }
     void pushOne(int i, glm::vec3 J, glm::vec3 p) {
         solids[i].v += J * solids[i].invMass;
         solids[i].w += turnsInto[i] * glm::cross(p - solids[i].x, J);
@@ -133,50 +159,103 @@ private:
              + glm::dot(glm::cross(rb, x), turnsInto[c.b] * glm::cross(rb, y));
     }
 
+    // Once p and n are known, this works out the rest of what the pushes need.
+    void ready(Touch3& c) const {
+        c.t = glm::normalize(glm::cross(std::abs(c.n.z) < 0.9f ? glm::vec3(0, 0, 1) : glm::vec3(1, 0, 0), c.n));
+        c.u = glm::cross(c.n, c.t);
+        float kn = change(c, c.n, c.n);
+        c.easeN = kn > 0.0f ? 1.0f / kn : 0.0f;
+        // One number for friction in every direction: the largest change that a push of 1 along the surface can
+        // make. So friction always points straight against the sliding, and never overshoots.
+        float tt = change(c, c.t, c.t), uu = change(c, c.u, c.u), tu = change(c, c.t, c.u);
+        float kt = 0.5f * (tt + uu) + glm::length(glm::vec2(0.5f * (tt - uu), tu));
+        c.easeT = kt > 0.0f ? 1.0f / kt : 0.0f;
+    }
+
     void findTouches(float dt) {
         std::vector<Touch3> last;
         last.swap(touches);
-        int count = int(solids.size());
-        for (int i = 0; i < count; ++i)
-            for (int j = i + 1; j < count; ++j) {       // every pair. A big world needs a grid or a tree here
-                const Solid3 &a = solids[i], &b = solids[j];
-                if (a.invMass + b.invMass == 0.0f && a.invMoments + b.invMoments == glm::vec3(0.0f)) continue;
-                if (isPin(a) || isPin(b)) continue;
-                std::optional<Contacts3> found = contacts(Box3{ a.x, a.half, a.q }, Box3{ b.x, b.half, b.q });
-                if (!found || heldApart(i, j)) continue;
-                for (const Contact3& point : found->at) {
-                    Touch3 c;
-                    c.a = i;
-                    c.b = j;
-                    c.p = point.p;
-                    c.depth = point.depth;
-                    c.n = found->hit.n;
-                    c.t = glm::normalize(glm::cross(std::abs(c.n.z) < 0.9f ? glm::vec3(0, 0, 1) : glm::vec3(1, 0, 0), c.n));
-                    c.u = glm::cross(c.n, c.t);
-                    float kn = change(c, c.n, c.n);
-                    c.easeN = kn > 0.0f ? 1.0f / kn : 0.0f;
-                    // One number for friction in every direction: the largest change that a push of 1 along the
-                    // surface can make. So friction always points straight against the sliding, and never overshoots.
-                    float tt = change(c, c.t, c.t), uu = change(c, c.u, c.u), tu = change(c, c.t, c.u);
-                    float kt = 0.5f * (tt + uu) + glm::length(glm::vec2(0.5f * (tt - uu), tu));
-                    c.easeT = kt > 0.0f ? 1.0f / kt : 0.0f;
-
-                    float closing = -glm::dot(parting(c), c.n);
-                    c.want = share / dt * std::max(0.0f, c.depth - allowed);
-                    if (closing > calm) c.want = std::max(c.want, restitution * closing);
-                    float best = sameWithin;
-                    for (const Touch3& q : last) {
-                        float d = glm::length(q.p - c.p);
-                        if (q.a == i && q.b == j && d < best && glm::dot(q.n, c.n) > 0.9f) {
-                            best = d;
-                            c.jn = q.jn;
-                            glm::vec3 J = q.t * q.jt.x + q.u * q.jt.y;
-                            c.jt = { glm::dot(J, c.t), glm::dot(J, c.u) };
-                        }
+        std::vector<Bounds3> around;
+        for (const Solid3& s : solids) around.push_back(bounds(s));
+        for (Pair pair : Tree<glm::vec3>(around).pairs()) {
+            auto [i, j] = pair;
+            if (!mayHit(i, j)) continue;
+            const Solid3 &a = solids[i], &b = solids[j];
+            std::optional<Contacts3> found = contacts(Box3{ a.x, a.half, a.q }, Box3{ b.x, b.half, b.q });
+            if (!found) continue;
+            for (const Contact3& point : found->at) {
+                Touch3 c;
+                c.a = i;
+                c.b = j;
+                c.p = point.p;
+                c.depth = point.depth;
+                c.n = found->hit.n;
+                ready(c);
+                float closing = -glm::dot(parting(c), c.n);
+                c.want = share / dt * std::max(0.0f, c.depth - allowed);
+                if (closing > calm) c.want = std::max(c.want, restitution * closing);
+                float best = sameWithin;
+                for (const Touch3& q : detail::ofPair(last, pair)) {
+                    float d = glm::length(q.p - c.p);
+                    if (d < best && glm::dot(q.n, c.n) > 0.9f) {
+                        best = d;
+                        c.jn = q.jn;
+                        glm::vec3 J = q.t * q.jt.x + q.u * q.jt.y;
+                        c.jt = { glm::dot(J, c.t), glm::dot(J, c.u) };
                     }
-                    touches.push_back(c);
                 }
+                touches.push_back(c);
             }
+        }
+    }
+
+    // How much of this step may each solid move for? A fast one stops where it first touches something, and loses the rest of
+    // the step. By the next step the two overlap a little, so they push on each other in the usual way.
+    std::vector<float> timeToMove(float dt) const {
+        std::vector<float> time(solids.size(), dt);
+        std::vector<bool> fast(solids.size());
+        bool any = false;
+        for (std::size_t i = 0; i < solids.size(); ++i) {
+            const Solid3& s = solids[i];
+            fast[i] = lookAhead && !isPin(s) && (glm::length(s.v) + glm::length(s.w) * widest(s)) * dt > 0.5f * thinnest(s);
+            any = any || fast[i];
+        }
+        if (!any) return time;
+        std::vector<Bounds3> path;                          // the space that each one could pass through
+        for (const Solid3& s : solids)
+            path.push_back(s.v == glm::vec3(0.0f) && s.w == glm::vec3(0.0f) ? bounds(s) : bounds(Capsule3{ s.x, s.x + s.v * dt, widest(s) }));
+        Tree<glm::vec3> tree(path);
+        for (int i = 0; i < int(solids.size()); ++i) {
+            if (!fast[i]) continue;
+            // It is made a little smaller here, so that it stops a little inside. This also lets a crate slide fast over a
+            // floor of tiles, a few mm sunk in, without running into the side of the next tile.
+            float less = std::min(1.5f * allowed, 0.5f * thinnest(solids[i]));
+            for (int j : tree.touching(path[i])) {
+                if (j == i || !mayHit(i, j)) continue;
+                detail::Stretch<Touch3> already = detail::ofPair(touches, std::minmax(i, j));
+                for (const Touch3& c : already) {
+                    // One corner hit, and the rest is still on its way in, spinning. Its middle may only go a little closer.
+                    float in = glm::dot(solids[c.a].v - solids[c.b].v, c.n);
+                    float little = 0.5f * thinnest(solids[i]);
+                    if (in * dt > little) time[i] = std::min(time[i], little / (in + glm::length(solids[i].w) * widest(solids[i])));
+                }
+                if (!already.empty()) continue;
+                auto hit = firstTouch(smaller(solids[i], less), solids[j], dt, std::min(0.001f, 0.5f * less));
+                if (!hit) continue;
+                time[i] = std::min(time[i], hit->time);
+                if (fast[j]) time[j] = std::min(time[j], hit->time);
+            }
+        }
+        for (bool again = true; again;) {               // joined solids stop together, or the joint would be pulled apart
+            again = false;
+            for (const Joint3& j : joints) {
+                float &a = time[j.a], &b = time[j.b];
+                if (a == b || solids[j.a].invMass == 0.0f || solids[j.b].invMass == 0.0f) continue;
+                a = b = std::min(a, b);
+                again = true;
+            }
+        }
+        return time;
     }
 
     // One visit to one point. The limits are on the total push, so a visit may also take some push back.

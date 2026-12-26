@@ -67,31 +67,31 @@ struct Gjk {
 // GJK: is the origin inside a - b? It keeps up to three points, and always looks from them toward the origin.
 template <class A, class B> Gjk gjk(const A& a, const B& b) {
     auto reachTo = [&](glm::vec2 d) { return farthest(a, d) - farthest(b, -d); };
-    Gjk g;
+    Gjk found;
     glm::vec2 start = center(a) - center(b);
-    if (glm::length(start) > TINY) g.d = glm::normalize(start);
-    std::vector<glm::vec2> t{ reachTo(g.d) };
-    if (glm::dot(t[0], g.d) < -TINY) return g;
-    g.touch = true;
-    if (glm::length(t[0]) < TINY) return g;
-    g.d = -glm::normalize(t[0]);
+    if (glm::length(start) > TINY) found.d = glm::normalize(start);
+    std::vector<glm::vec2> t{ reachTo(found.d) };
+    if (glm::dot(t[0], found.d) < -TINY) return found;
+    found.touch = true;
+    if (glm::length(t[0]) < TINY) return found;
+    found.d = -glm::normalize(t[0]);
     for (int i = 0; i < MOST_ROUNDS; ++i) {
-        glm::vec2 w = reachTo(g.d);
-        float reach = glm::dot(w, g.d);
-        if (reach < -TINY) { g.touch = false; return g; }           // nothing reaches past the origin: apart
-        if (reach - glm::dot(t[0], g.d) < TINY) return g;           // nothing new: the origin is on the outline
+        glm::vec2 w = reachTo(found.d);
+        float reach = glm::dot(w, found.d);
+        if (reach < -TINY) { found.touch = false; return found; }           // nothing reaches past the origin: apart
+        if (reach - glm::dot(t[0], found.d) < TINY) return found;           // nothing new: the origin is on the outline
         t.push_back(w);
         if (t.size() == 2) {
             glm::vec2 e = w - t[0], m = glm::normalize(glm::vec2(-e.y, e.x));
-            g.d = glm::dot(m, w) > 0.0f ? -m : m;                   // square to the line, toward the origin
+            found.d = glm::dot(m, w) > 0.0f ? -m : m;                   // square to the line, toward the origin
             continue;
         }
         glm::vec2 n1 = squareAway(w, t[1], t[0]), n0 = squareAway(w, t[0], t[1]);
-        if (glm::dot(n1, w) < 0.0f) { t.erase(t.begin()); g.d = n1; }               // the origin is past this side
-        else if (glm::dot(n0, w) < 0.0f) { t.erase(t.begin() + 1); g.d = n0; }      // or past that one
-        else { g.around = t; return g; }
+        if (glm::dot(n1, w) < 0.0f) { t.erase(t.begin()); found.d = n1; }               // the origin is past this side
+        else if (glm::dot(n0, w) < 0.0f) { t.erase(t.begin() + 1); found.d = n0; }      // or past that one
+        else { found.around = t; return found; }
     }
-    return g;                                                       // too close to call: say that they touch
+    return found;                                                       // too close to call: say that they touch
 }
 
 // EPA: push out the side nearest the origin, until it is on the outline of a - b.
@@ -122,10 +122,10 @@ template <class A, class B> Hit epa(const A& a, const B& b, std::vector<glm::vec
 // The Hit means the same as in overlap2d.h: moving b by n * depth separates them.
 template <class A, class B> std::enable_if_t<std::is_same<decltype(center(std::declval<A>())), glm::vec2>::value, std::optional<Hit>>
 overlapConvex(const A& a, const B& b) {
-    detail::Gjk g = detail::gjk(a, b);
-    if (!g.touch) return std::nullopt;
-    if (g.around.empty()) return Hit{ g.d, 0.0f };
-    return detail::epa(a, b, g.around);
+    detail::Gjk found = detail::gjk(a, b);
+    if (!found.touch) return std::nullopt;
+    if (found.around.empty()) return Hit{ found.d, 0.0f };
+    return detail::epa(a, b, found.around);
 }
 
 }} // namespace atlas::physics

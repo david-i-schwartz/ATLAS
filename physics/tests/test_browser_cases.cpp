@@ -115,6 +115,7 @@ TEST_CASE(browser_stack_cases) {
         const float* q = c.data();
         auto next = [&] { return *q++; };
         World w;
+        w.lookAhead = false;            // the app doesn't
         float dt = next();
         w.passes = int(next());
         w.friction = next();
@@ -183,6 +184,7 @@ TEST_CASE(browser_boxes3_cases) {
         auto next = [&] { return *p++; };
         auto vec = [&] { float x = next(), y = next(); return glm::vec3(x, y, next()); };
         World3 w;
+        w.lookAhead = false;
         float dt = next();
         w.gravity = { 0, 0, -next() };
         w.passes = int(next());
