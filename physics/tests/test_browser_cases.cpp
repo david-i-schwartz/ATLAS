@@ -5,6 +5,7 @@
 #include "atlas/physics/friction2d.h"
 #include "atlas/physics/steps.h"
 #include "atlas/physics/world2d.h"
+#include "atlas/physics/world3d.h"
 #include "atlas/test.h"
 #include <fstream>
 #include <sstream>
@@ -150,5 +151,66 @@ TEST_CASE(browser_convex_cases) {
         }
         bool pa = !p[0].pts.empty(), pb = !p[1].pts.empty();
         compare(pa ? pb ? overlapConvex(p[0], p[1]) : overlapConvex(p[0], e[1]) : pb ? overlapConvex(e[0], p[1]) : overlapConvex(e[0], e[1]), q);
+    }
+}
+
+// Ten steps of a box that nothing pushes on.
+TEST_CASE(browser_turning_cases) {
+    auto rows = load("turning.txt");
+    CHECK(rows.size() == 60);
+    for (auto& c : rows) {
+        Body3 b;
+        b.invMass = 1 / c[0];
+        b.invMoments = 1.0f / boxMoments(c[0], { c[1], c[2], c[3] });
+        b.q = glm::quat(c[4], c[5], c[6], c[7]);
+        b.w = { c[8], c[9], c[10] };
+        for (int i = 0; i < 10; ++i) turn(b, c[11]);
+        for (int i = 0; i < 3; ++i) CHECK_NEAR(b.w[i], c[16 + i], 5e-3);
+        const float q[] = { b.q.w, b.q.x, b.q.y, b.q.z };
+        for (int i = 0; i < 4; ++i) CHECK_NEAR(q[i], c[12 + i], 1e-3);
+    }
+}
+
+// One step with two boxes, from a moment in the middle of a run. In the app, z is up.
+TEST_CASE(browser_boxes3_cases) {
+    auto rows = load("boxes3d.txt");
+    CHECK(rows.size() == 60);
+    for (auto& c : rows) {
+        const float* p = c.data();
+        auto next = [&] { return *p++; };
+        auto vec = [&] { float x = next(), y = next(); return glm::vec3(x, y, next()); };
+        World3 w;
+        float dt = next();
+        w.gravity = { 0, 0, -next() };
+        w.passes = int(next());
+        w.friction = next();
+        w.restitution = next();
+        for (int i = 0; i < 2; ++i) {
+            Solid3 s;
+            s.x = vec();
+            s.v = vec();
+            for (float* f : { &s.q.w, &s.q.x, &s.q.y, &s.q.z }) *f = next();
+            s.w = vec();
+            s.half = vec();
+            s.invMass = next();
+            s.invMoments = vec();
+            w.solids.push_back(s);
+        }
+        w.touches.resize(std::size_t(next()));
+        for (Touch3& t : w.touches) {
+            t.b = 1;
+            t.p = vec();
+            t.n = vec();
+            t.t = vec();
+            t.u = vec();
+            t.jn = next();
+            t.jt.x = next();
+            t.jt.y = next();
+        }
+        w.step(dt);
+        CHECK(w.touches.size() == std::size_t(next()));
+        for (Solid3& s : w.solids)
+            for (float f : { s.x.x, s.x.y, s.x.z, s.v.x, s.v.y, s.v.z, s.w.x, s.w.y, s.w.z, s.q.w, s.q.x, s.q.y, s.q.z }) CHECK_NEAR(f, next(), 5e-3);
+        CHECK(p == c.data() + c.size());
     }
 }
