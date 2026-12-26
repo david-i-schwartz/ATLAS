@@ -8,6 +8,7 @@
 // Take every point of a minus every point of b. That makes one new convex shape, a - b, and the origin is
 // inside it exactly when a and b overlap. For boxes and polygons, overlap2d.h gives the same answers.
 #include "atlas/physics/overlap2d.h"
+#include "atlas/physics/shapes.h"
 
 namespace atlas { namespace physics {
 
@@ -20,6 +21,7 @@ struct Ellipse {
 inline glm::vec2 center(const Circle& s) { return s.c; }
 inline glm::vec2 center(const Box& s) { return s.c; }
 inline glm::vec2 center(const Ellipse& s) { return s.c; }
+inline glm::vec2 center(const Capsule<glm::vec2>& s) { return (s.a + s.b) * 0.5f; }
 inline glm::vec2 center(const Polygon& s) {
     glm::vec2 sum(0.0f);
     for (glm::vec2 p : s.pts) sum += p;
@@ -36,6 +38,7 @@ inline glm::vec2 farthest(const Ellipse& s, glm::vec2 d) {
     glm::vec2 e = glm::normalize(glm::vec2(glm::dot(d, r), glm::dot(d, u)) * s.half) * s.half;
     return s.c + r * e.x + u * e.y;
 }
+inline glm::vec2 farthest(const Capsule<glm::vec2>& s, glm::vec2 d) { return (glm::dot(s.b - s.a, d) > 0.0f ? s.b : s.a) + d * s.r; }
 inline glm::vec2 farthest(const Polygon& s, glm::vec2 d) {
     glm::vec2 best = s.pts[0];
     for (glm::vec2 p : s.pts) if (glm::dot(p - best, d) > 0.0f) best = p;

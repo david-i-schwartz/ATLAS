@@ -6,8 +6,9 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 |---|---|
 | [`steps.h`](include/atlas/physics/steps.h) | Five time steps: Euler, semi-implicit Euler, midpoint, Verlet, and RK4 |
 | [`shapes2d.h`](include/atlas/physics/shapes2d.h) | The shared 2-D shapes: `Circle`, `Box` (upright or turned), and convex `Polygon` |
+| [`shapes.h`](include/atlas/physics/shapes.h) | Shapes for 2-D and 3-D alike: `Segment`, `Triangle`, `Capsule`, and `Plane`, and a 3-D `Sphere` |
 | [`overlap2d.h`](include/atlas/physics/overlap2d.h) | `overlap(a, b)`: do two shapes overlap, and which way out is shortest? It uses the separating axis test (the gap test) for boxes and polygons |
-| [`convex2d.h`](include/atlas/physics/convex2d.h) | `overlapConvex(a, b)`: the same question for any two convex shapes, curved ones too, with GJK and EPA. Your own shape needs only two short functions |
+| [`convex2d.h`](include/atlas/physics/convex2d.h) | `overlapConvex(a, b)`: the same question for any two convex shapes, curved ones and capsules too, with GJK and EPA. Your own shape needs only two short functions |
 | [`bounce2d.h`](include/atlas/physics/bounce2d.h) | Moves two bodies apart and makes them bounce, without spin |
 | [`contacts2d.h`](include/atlas/physics/contacts2d.h) | `contacts(a, b)`: the one or two points where two shapes touch, found by clipping |
 | [`body2d.h`](include/atlas/physics/body2d.h) | `Body`: a `Mover` that can also spin, and a push at any point of it |
@@ -15,6 +16,9 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`world2d.h`](include/atlas/physics/world2d.h) | `World`: boxes and circles that fall, slide, rest, and stack |
 | [`sweep2d.h`](include/atlas/physics/sweep2d.h) | `sweep`: when a fast upright box first touches another, so that it can't jump past a thin wall |
 | [`pairs2d.h`](include/atlas/physics/pairs2d.h) | Which pairs are close enough to test: every pair, a grid, or a quadtree |
+| [`closest.h`](include/atlas/physics/closest.h) | `closest(a, b)`: the closest point of a shape, or the closest pair of points on two shapes |
+| [`rays.h`](include/atlas/physics/rays.h) | `cast(ray, shape)`: what a ray hits, how far away, and which way the surface faces |
+| [`overlap3d.h`](include/atlas/physics/overlap3d.h) | `overlap` for spheres and capsules, against each other, triangles, and 3-D boxes |
 | [`springs.h`](include/atlas/physics/springs.h) | `Net`: ropes and cloth, in 2-D or 3-D, with three ways to step them. `longestStep` says how long a step the springs can take |
 | [`body3d.h`](include/atlas/physics/body3d.h) | `Body3`: a 3-D body that turns with a quaternion, and keeps its angular momentum as it tumbles |
 | [`contacts3d.h`](include/atlas/physics/contacts3d.h) | `overlap` and `contacts` for turned 3-D boxes, with all 15 directions of the gap test |
@@ -82,6 +86,21 @@ cloth.air = 0.01f;
 for (int i = 0; i < 600; ++i) stepSpringsImplicit(cloth, 1.0f / 60.0f);
 ```
 
+A net does not hit anything by itself. To drop it on a shape, treat each point as a small sphere after each step:
+
+```cpp
+#include "atlas/physics/overlap3d.h"
+
+Capsule3 log{ {-1, -0.5f, 0.3f}, {1, -0.5f, 0.3f}, 0.2f };
+for (NetPoint<glm::vec3>& p : cloth.points)
+    if (auto hit = overlap(log, Sphere{ p.x, 0.01f })) {
+        p.x += hit->n * hit->depth;                                         // out of the log
+        p.v -= hit->n * std::min(glm::dot(p.v, hit->n), 0.0f);              // and no longer moving into it
+    }
+```
+
+This has no friction, and a thin or sharp shape can still poke through between the points.
+
 | Step | Good for | Watch for |
 |---|---|---|
 | `stepSprings` | Soft springs, and the least work for each step | It blows up if `dt` is well past `longestStep(net)` |
@@ -91,6 +110,18 @@ for (int i = 0; i < 600; ++i) stepSpringsImplicit(cloth, 1.0f / 60.0f);
 With friction, the simple rule for restitution can add a little energy in some hits. The tutorial's scene Friction in a Hit shows one.
 
 [Game Physics Tutorial](https://david-i-schwartz.github.io/engineeringification/game-physics/) teaches these ideas in the browser. This code is the C++ side.
+
+A ray answers "what can I see?" and "what did I click on?":
+
+```cpp
+#include "atlas/physics/rays.h"
+using namespace atlas::physics;
+
+Ray<glm::vec3> ray{ {0, 1, 5}, {0, 0, -1} };                                // from, and which way
+if (auto hit = cast(ray, Box3{ {0, 1, 0}, glm::vec3(0.5f) })) {
+    // hit->t is 4.5, hit->p is (0, 1, 0.5), and hit->n is (0, 0, 1)
+}
+```
 
 ## Build and test
 
@@ -107,9 +138,9 @@ If CMake can't find glm, add `-DATLAS_GLM_DIR=<folder that holds glm/glm.hpp>` t
 ## How it is checked
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
 
-Ropes and cloth that hit things, joints, rays, capsules, and 3-D shapes other than boxes. No example draws with these headers yet.
+Joints, cloth that hits itself, a 3-D `World` with shapes other than boxes, contact points for capsules, and 3-D convex shapes in general. No example draws with these headers yet.
