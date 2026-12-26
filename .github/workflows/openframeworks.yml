@@ -1,0 +1,32 @@
+name: Real openFrameworks
+
+on:
+  pull_request:
+    paths: ["core/**", "lessons/**", "physics/include/**", "CMakeLists.txt", ".github/workflows/openframeworks.yml"]
+  workflow_dispatch:
+
+# Builds the graphics core's demo and the examples on Windows with openFrameworks' nightly package, as core/README.md says to.
+# The nightly package changes, so a failure here can come from openFrameworks and not from ATLAS.
+jobs:
+  windows:
+    name: windows (VS 2026, openFrameworks nightly)
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get openFrameworks
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view nightly -R openframeworks/openFrameworks --json assets --jq '.assets[].name'
+          gh release download nightly -R openframeworks/openFrameworks -p '*vs_2026_64_*.zip' -D of-download
+          7z x -y -oof-unpacked of-download/*.zip > /dev/null
+          echo "OF_ROOT=$(cygpath -m "$(ls -d "$PWD"/of-unpacked/*/)")" >> "$GITHUB_ENV"
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DOF_ROOT="$env:OF_ROOT"
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: The apps are there
+        shell: bash
+        run: ls -la core/demo/bin/*.exe lessons/concepts/*/bin/*.exe

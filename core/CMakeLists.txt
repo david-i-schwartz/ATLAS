@@ -20,18 +20,6 @@ function(atlas_warnings target)
 endfunction()
 
 if(ATLAS_ENGINE STREQUAL "of")
-    # openFrameworks, as released, through its own CMake files. Nothing in OF_ROOT is changed.
-    set(_of_cmake "${OF_ROOT}/libs/openFrameworksCompiled/project/CMake/openFrameworks.cmake")
-    if(NOT EXISTS "${_of_cmake}")
-        message(FATAL_ERROR
-            "ATLAS_ENGINE=of needs an openFrameworks package that has CMake support.\n"
-            "  Looked for: ${_of_cmake}\n"
-            "  Pass -DOF_ROOT=<folder of the unpacked package>. openFrameworks 0.12.1 does not have these files; "
-            "use a nightly package (or 0.12.2 once it is released). See core/README.md.\n"
-            "  To build without openFrameworks, pass -DATLAS_ENGINE=stub.")
-    endif()
-    include("${_of_cmake}")
-
     # The engine source is compiled into each app, because of_add_app() is the entry point
     # openFrameworks documents. The app lands in <app folder>/bin, as openFrameworks apps do.
     function(atlas_add_app name)
@@ -42,20 +30,30 @@ if(ATLAS_ENGINE STREQUAL "of")
             list(APPEND _sources "${_abs}")
         endforeach()
         of_add_app(${name}
-            SOURCES ${_sources} ${ATLAS_CORE_SOURCES}
+            SOURCES ${_sources}
             ADDONS ofxGui
             PROJECT_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+        # Added after, because of_add_app() refuses files from outside PROJECT_DIR.
+        target_sources(${name} PRIVATE ${ATLAS_CORE_SOURCES})
         target_include_directories(${name} PRIVATE ${ATLAS_CORE_DIR}/include)
     endfunction()
 
 elseif(ATLAS_ENGINE STREQUAL "stub")
     # The check build: core/of/ compiled against the openFrameworks API stub from the IGME 309 course.
     # No window, no GPU. It proves the core compiles and forwards correctly; it is not openFrameworks.
-    set(ATLAS_OFSTUB_DIR ${PROJECT_SOURCE_DIR}/course/igme309/tools/ofstub CACHE INTERNAL "")
+    # The stub has its own small glm, which the physics library is too big for. So the stub's headers are copied here
+    # without it, and they find the real glm.
+    find_package(glm REQUIRED)
+    set(ATLAS_OFSTUB_DIR ${CMAKE_CURRENT_BINARY_DIR}/ofstub CACHE INTERNAL "")
+    foreach(_h ofMain.h ofAppNoWindow.h ofxGui.h)
+        configure_file(${PROJECT_SOURCE_DIR}/course/igme309/tools/ofstub/${_h} ${ATLAS_OFSTUB_DIR}/${_h} COPYONLY)
+    endforeach()
     add_library(atlas_core STATIC ${ATLAS_CORE_SOURCES})
     target_include_directories(atlas_core PUBLIC ${ATLAS_CORE_DIR}/include)
     # SYSTEM: the stub is not held to the core's warning level.
-    target_include_directories(atlas_core SYSTEM PUBLIC ${ATLAS_CORE_DIR}/of/stubcheck ${ATLAS_OFSTUB_DIR})
+    target_include_directories(atlas_core SYSTEM PUBLIC ${ATLAS_OFSTUB_DIR})
+    target_link_libraries(atlas_core PUBLIC glm::glm)
+    target_compile_definitions(atlas_core PUBLIC GLM_FORCE_CTOR_INIT GLM_ENABLE_EXPERIMENTAL)
     atlas_warnings(atlas_core)
 
     function(atlas_add_app name)
