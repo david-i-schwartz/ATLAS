@@ -23,6 +23,16 @@ inline glm::vec3 boxMoments(float mass, glm::vec3 half) {
     return glm::vec3(s.y + s.z, s.x + s.z, s.x + s.y) * (mass / 3.0f);
 }
 
+// The same for a capsule that lies along its own y axis: half is half the distance between its two ends, not counting the
+// round caps. With half = 0 it is a solid ball.
+inline glm::vec3 capsuleMoments(float mass, float half, float r) {
+    float tube = 2.0f * half, ball = 4.0f / 3.0f * r;                       // their volumes, over pi r^2
+    float mt = mass * tube / (tube + ball), mb = mass - mt, rr = r * r;
+    float along = 0.5f * mt * rr + 0.4f * mb * rr;
+    float across = mt * (0.25f * rr + half * half / 3.0f) + mb * (0.4f * rr + half * half + 0.75f * half * r);
+    return { across, along, across };
+}
+
 // 1 / inertia as a matrix in the world's axes: it turns angular momentum into spin.
 inline glm::mat3 worldInvInertia(const Body3& b) {
     glm::mat3 R = glm::mat3_cast(b.q), D(0.0f);

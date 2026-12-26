@@ -10,6 +10,7 @@
 #include "atlas/physics/closest.h"
 #include "atlas/physics/contacts2d.h"
 #include "atlas/physics/contacts3d.h"
+#include "atlas/physics/contacts_convex3d.h"
 #include "atlas/physics/convex2d.h"
 #include "atlas/physics/convex3d.h"
 #include "atlas/physics/friction2d.h"

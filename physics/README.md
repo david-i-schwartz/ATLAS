@@ -27,10 +27,11 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`particles.h`](include/atlas/physics/particles.h) | `Particles`, `Emitter`, `Swirl`, and `Gusts`: sparks, smoke, snow, and leaves, in 2-D or 3-D |
 | [`body3d.h`](include/atlas/physics/body3d.h) | `Body3`: a 3-D body that turns with a quaternion, and keeps its angular momentum as it tumbles |
 | [`contacts3d.h`](include/atlas/physics/contacts3d.h) | `overlap` and `contacts` for turned 3-D boxes, with all 15 directions of the gap test |
+| [`contacts_convex3d.h`](include/atlas/physics/contacts_convex3d.h) | `contacts`: where capsules, hulls, and boxes touch, in any pair |
 | [`convex3d.h`](include/atlas/physics/convex3d.h) | `closestConvex(a, b)`: the closest points of any two convex shapes, in 2-D or 3-D. `overlapConvex(a, b)` in 3-D, with GJK and EPA. It adds `Cylinder` and `Ellipsoid` |
-| [`hull.h`](include/atlas/physics/hull.h) | `hull(points)`: the smallest convex shape around some points, in 2-D or 3-D |
+| [`hull.h`](include/atlas/physics/hull.h) | `hull(points)`: the smallest convex shape around some points, in 2-D or 3-D. `massOf(hull, mass)` finds its center of mass and inertia |
 | [`moving.h`](include/atlas/physics/moving.h) | `firstTouch`: when two convex shapes that move and turn first touch |
-| [`world3d.h`](include/atlas/physics/world3d.h) | `World3`: the same as `World`, for 3-D boxes |
+| [`world3d.h`](include/atlas/physics/world3d.h) | `World3`: the same as `World`, for 3-D boxes, balls, capsules, and hulls |
 | [`joints3d.h`](include/atlas/physics/joints3d.h) | `Joint3`: the same as `Joint`, plus balls |
 
 ```cpp
@@ -81,7 +82,15 @@ A `World` gives a close answer, not an exact one. A tall stack, a leaning one, o
 
 A solid that moves more than half of its own thickness in one step gets a second look: `World` finds what it would hit first, and stops it there for the rest of that step. So a bullet can't jump through a thin wall. It loses a part of one step each time, which is too short to see. Set `lookAhead = false` to turn this off.
 
-`World3` works the same way: `makeBox3({0.0f, 1.0f, 0.0f}, glm::vec3(0.5f), 10.0f)` makes a crate, and y is up unless you change `gravity`.
+`World3` works the same way: `makeBox3({0.0f, 1.0f, 0.0f}, glm::vec3(0.5f), 10.0f)` makes a crate, and y is up unless you change `gravity`. There are also `makeBall3`, `makeCapsule3`, and `makeHull3`, which wraps a solid around any points that are not all in one plane:
+
+```cpp
+World3 world;
+world.solids.push_back(makeBox3({0, -1, 0}, {10, 1, 10}, 0));                              // mass 0: a floor that never moves
+world.solids.push_back(makeBall3({0, 2, 0}, 0.5f, 3));
+world.solids.push_back(makeCapsule3({2, 1, 0}, {2, 2, 0}, 0.4f, 70));                      // the middles of its two round ends
+world.solids.push_back(makeHull3({ {-2, 1, 0}, {-1, 1, 0}, {-2, 1, 1}, {-2, 2, 0} }, 5));  // its x is its center of mass
+```
 
 A `Net` is a rope or a cloth. This one hangs from two corners:
 
@@ -254,4 +263,4 @@ GitHub builds the library and runs every test after each change: on Linux with g
 
 ## Not here yet
 
-Cloth that hits itself, limits on how far a ball joint bends, a 3-D `World` with shapes other than boxes, and contact points for capsules, hulls, and other round or odd 3-D shapes. No example draws with these headers yet.
+Cloth that hits itself, limits on how far a ball joint bends, cylinders and ellipsoids in `World3`, and solids made of several shapes. A ball or a capsule rolls forever on a level floor, because nothing slows its roll. No example draws with these headers yet.
