@@ -13,6 +13,8 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`body2d.h`](include/atlas/physics/body2d.h) | `Body`: a `Mover` that can also spin, and a push at any point of it |
 | [`friction2d.h`](include/atlas/physics/friction2d.h) | `collide`: one hit with bounce, spin, and friction, all solved together |
 | [`world2d.h`](include/atlas/physics/world2d.h) | `World`: boxes and circles that fall, slide, rest, and stack |
+| [`sweep2d.h`](include/atlas/physics/sweep2d.h) | `sweep`: when a fast upright box first touches another, so that it can't jump past a thin wall |
+| [`pairs2d.h`](include/atlas/physics/pairs2d.h) | Which pairs are close enough to test: every pair, a grid, or a quadtree |
 | [`body3d.h`](include/atlas/physics/body3d.h) | `Body3`: a 3-D body that turns with a quaternion, and keeps its angular momentum as it tumbles |
 | [`contacts3d.h`](include/atlas/physics/contacts3d.h) | `overlap` and `contacts` for turned 3-D boxes, with all 15 directions of the gap test |
 | [`world3d.h`](include/atlas/physics/world3d.h) | `World3`: the same as `World`, for 3-D boxes |
@@ -61,7 +63,7 @@ world.solids.push_back(makeCircle({3.0f, 2.0f}, 0.5f, 5.0f));
 for (int i = 0; i < 240; ++i) world.step(1.0f / 60.0f);                     // 4 seconds: the stack stands still
 ```
 
-A `World` gives a close answer, not an exact one. A tall stack, a leaning one, or a heavy crate on light ones needs a shorter step or more passes. It tests every pair, and it does not catch fast, small shapes that jump past each other between steps.
+A `World` gives a close answer, not an exact one. A tall stack, a leaning one, or a heavy crate on light ones needs a shorter step or more passes. It tests every pair, and it does not catch fast, small shapes that jump past each other between steps. (`pairs2d.h` and `sweep2d.h` can help with those two, but `World` does not use them yet.)
 
 `World3` works the same way: `makeBox3({0.0f, 1.0f, 0.0f}, glm::vec3(0.5f), 10.0f)` makes a crate, and y is up unless you change `gravity`.
 
@@ -89,4 +91,4 @@ If CMake can't find glm, add `-DATLAS_GLM_DIR=<folder that holds glm/glm.hpp>` t
 
 ## Not here yet
 
-Springs, ropes and cloth, joints, rays, capsules, 3-D shapes other than boxes, and faster ways to find pairs. No example draws with these headers yet.
+Springs, ropes and cloth, joints, rays, capsules, and 3-D shapes other than boxes. No example draws with these headers yet.
