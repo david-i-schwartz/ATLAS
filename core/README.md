@@ -2,7 +2,7 @@
 
 One small API that every concept lesson draws through, so a lesson on collision or integration contains no graphics API code.
 
-**Status (2026-12-03): first version, not yet built with real openFrameworks.** The API and the openFrameworks engine are written. They compile and pass their tests against this repo's openFrameworks API stub, on Linux, in CI. Nobody has built them with openFrameworks itself or seen the demo on screen. The signatures are a proposal until Dave has reviewed them.
+**Status (2026-12-26): first version, built with real openFrameworks.** The demo and the three physics examples build and draw correctly on Linux, with openFrameworks from its master branch. @@WIN@@ Nobody has run them on a Windows PC yet. The signatures are a proposal until Dave has reviewed them.
 
 ## The idea
 
@@ -12,7 +12,7 @@ Two engines sit underneath and provide the same calls:
 
 | Engine | Folder | Status |
 |---|---|---|
-| openFrameworks | `core/of/` | Written; checked against the stub only. openFrameworks is used as released, not modified. |
+| openFrameworks | `core/of/` | Written; built with openFrameworks itself and with the stub. openFrameworks is used as released, not modified. |
 | Vulkan core | `core/vulkan/` | Not started. A separate small engine built in this repo, starting from the ATLAS Vulkan tutorials. |
 
 A lesson written against the core runs on either engine without changes.
@@ -26,7 +26,6 @@ A lesson written against the core runs on either engine without changes.
 | `include/atlas/test.h` | A small unit-test framework for lessons (`TEST_CASE`, `CHECK`, `CHECK_NEAR`). |
 | `src/fmt.cpp` | Numbers as strings. Shared by both engines. |
 | `of/atlas_of.cpp` | The openFrameworks engine: each call forwarded to the openFrameworks call that does it. The only file that includes openFrameworks. |
-| `of/stubcheck/` | Two glm shim headers used only by the check build. |
 | `demo/` | One app that uses every group of calls. Build this first against a new openFrameworks package. |
 | `tests/` | `test_node.cpp` (scene node math and formatting, 8 cases) and `test_engine_stub.cpp` (the engine run headless on the stub, 11 cases). |
 | `API-DRAFT.md` | How the scope was chosen, from what the IGME 309 examples use. |
@@ -72,21 +71,23 @@ The build is CMake (see the root `CMakeLists.txt`). There are two ways to build.
 
 openFrameworks 0.12.1 has no CMake support. openFrameworks added its own CMake build on 2026-10-30; it is in the nightly packages and planned for 0.12.2. ATLAS uses a nightly package until 0.12.2 is released (Dave, 2026-12-03). The IGME 309 course is separate and stays on 0.12.1.
 
-**This path has not been run.** It was written from openFrameworks' CMake guide and the pull request that added it, without a machine that has openFrameworks. Expect the first build to need fixes; please send the error text back.
+On Windows with Visual Studio 2026 (with "Desktop development with C++") and CMake 4.2 or newer:
 
-On Windows with Visual Studio 2022 and CMake 3.22 or newer:
+1. From openFrameworks' [nightly release](https://github.com/openframeworks/openFrameworks/releases/tag/nightly), get the file whose name ends in `_vs_2026_64_release.zip` (not the one with `arm64` in its name, and not 0.12.1). Unzip it to a short path, so that `C:\of-nightly` holds `addons`, `libs`, and the rest. Use a different folder from the course's 0.12.1.
+2. Open "x64 Native Tools Command Prompt for VS" from the Start menu, and `cd` to this repository.
+3. Run `cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DOF_ROOT=C:/of-nightly`
+4. Run `cmake --build build --config Release --parallel` (the first build also compiles openFrameworks, which takes several minutes).
+5. Run `core\demo\bin\atlas_core_demo.exe`. The top of `core/demo/src/main.cpp` says what you should see. The examples are in [`lessons/concepts/`](../lessons/concepts/), each in its own `bin` folder.
 
-1. From https://openframeworks.cc/download/ get the Windows, Visual Studio 2022 **nightly** package (not 0.12.1) and unzip it, for example to `C:\of-nightly`. Use a different folder from the course's 0.12.1.
-2. Open "x64 Native Tools Command Prompt for VS 2022" and `cd` to this repository.
-3. Run `cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DOF_ROOT=C:/of-nightly`
-4. Run `cmake --build build --config Release --target atlas_core_demo` (the first build also compiles openFrameworks, which takes several minutes).
-5. Run `core\demo\bin\atlas_core_demo.exe`. The top of `core/demo/src/main.cpp` says what you should see.
+With Visual Studio 2022, get the package whose name ends in `_vs_2022_64_release.zip`, and use `-G "Visual Studio 17 2022"`. That path has not been run.
+
+The workflow "Real openFrameworks" does steps 1 to 4 on GitHub's Windows machine. It opens no window, because that machine has no screen.
 
 `build/` and `bin/` are ignored by git. Nothing inside the openFrameworks folder is edited by ATLAS; openFrameworks' own build may save its compiled library there.
 
 ### Without openFrameworks: the check build
 
-This compiles `core/of/` against the openFrameworks API stub from the course (`course/igme309/tools/ofstub`) and runs the tests and the demo headless. It needs only CMake and a C++17 compiler, and it is what CI runs (workflow "Graphics core"). It opens no window and proves nothing about real openFrameworks.
+This compiles `core/of/` against the openFrameworks API stub from the course (`course/igme309/tools/ofstub`) and runs the tests, the demo, and the examples headless. It needs CMake, a C++17 compiler, and glm (on Ubuntu, `sudo apt-get install libglm-dev`), and it is what CI runs (workflow "Graphics core"). It opens no window and proves nothing about real openFrameworks.
 
 ```
 cmake -S . -B build-check -DATLAS_ENGINE=stub -DATLAS_SANITIZE=ON

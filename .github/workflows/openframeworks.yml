@@ -20,8 +20,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view nightly -R openframeworks/openFrameworks --json assets --jq '.assets[].name'
-          gh release download nightly -R openframeworks/openFrameworks -p '*vs_2026_64_*.zip' -D of-download
+          gh release download nightly -R openframeworks/openFrameworks -p '*_vs_2026_64_release.zip' -D of-download
           7z x -y -oof-unpacked of-download/*.zip > /dev/null
+          ls of-unpacked
           echo "OF_ROOT=$(cygpath -m "$(ls -d "$PWD"/of-unpacked/*/)")" >> "$GITHUB_ENV"
       - name: Configure
         run: cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DOF_ROOT="$env:OF_ROOT"

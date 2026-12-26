@@ -1,6 +1,18 @@
 # Lessons
 
-**Status: no lessons yet.**
+**Status: three examples, and no full lessons yet.**
+
+## Examples that draw
+
+They use the [physics library](../physics/) for the motion and the [graphics core](../core/) for the pictures.
+
+| Folder | What it shows |
+|---|---|
+| [`physics-billiards`](concepts/physics-billiards/) | Balls that hit, from 1 to 300, and why a grid helps |
+| [`physics-crate-stack`](concepts/physics-crate-stack/) | Crates that rest on each other, and a ball to knock them down |
+| [`physics-ragdoll`](concepts/physics-ragdoll/) | A body made of capsules and joints, falling down stairs |
+
+`concepts/shared/view3d.h` holds the camera and the shapes that the 3-D examples share.
 
 ## Tracks
 

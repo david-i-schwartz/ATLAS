@@ -22,7 +22,7 @@ struct Doll {
         world.solids.push_back(makeBox3({ 0, -5, 0 }, { 30, 5, 30 }, 0));
         const int steps = 8;
         for (int k = 0; k < steps; ++k) {           // the top one is at the back. Each is 0.25 m high and 0.4 m deep
-            float top = 0.25f * (steps - k), back = -3.0f, front = 0.4f * k;
+            float top = 0.25f * (steps - k), back = k ? 0.4f * (k - 1) : -3.0f, front = 0.4f * k;
             world.solids.push_back(makeBox3({ 0, 0.5f * top, 0.5f * (back + front) }, { 2, 0.5f * top, 0.5f * (front - back) }, 0));
         }
         firstPart = int(world.solids.size());
