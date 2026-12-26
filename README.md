@@ -26,7 +26,7 @@ ATLAS has three tracks that work together, plus the C++ language lessons.
 | Folder | Contents |
 |---|---|
 | [`core/`](core/) | The graphics core and its two engines |
-| [`physics/`](physics/) | The physics library: time steps, 2-D overlap tests and contact points, bounce, spin, friction, and stacking, with no graphics |
+| [`physics/`](physics/) | The physics library: time steps, 2-D overlap tests (GJK and EPA too) and contact points, bounce, spin, friction, and stacking, with no graphics |
 | [`lessons/`](lessons/) | The examples and lessons, by track |
 | [`tree/`](tree/) | The skill tree: one small data file per topic |
 
