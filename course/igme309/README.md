@@ -2,7 +2,7 @@
 
 One folder per concept, numbered in course order (25 and 26 were added later for input and UI and belong to week 8). Every example draws through one header, `igme/draw.h`, and every README has the same three headings: **Before you start** (the day and patch kit it leans on), **What's new**, **Try**.
 
-Status: every example compiles with g++ under AddressSanitizer/UBSan against `tools/ofstub` (a stand-in for the OF API) and survives a 200-frame key-and-mouse fuzz; the 19 unit tests in `tests/` pass. The real OF 0.12.1 + VS 2022 build and the windowed capture run (below) are phase 3 of the rebuild plan and have not happened yet; the stub encodes the API as the examples expect it, so the first real build is also the stub's audit.
+Status: every example compiles with g++ under AddressSanitizer/UBSan against `tools/ofstub` (a stand-in for the OF API) and survives a 200-frame key-and-mouse fuzz; the 22 unit tests in `tests/` pass. The real OF 0.12.1 + VS 2022 build and the windowed capture run (below) are phase 3 of the rebuild plan and have not happened yet; the stub encodes the API as the examples expect it, so the first real build is also the stub's audit.
 
 ## Setup
 1. Install openFrameworks 0.12.1 for Visual Studio (`of_v0.12.1_vs_release`) and Visual Studio 2022 with the Desktop C++ workload.
@@ -51,7 +51,7 @@ Status: every example compiles with g++ under AddressSanitizer/UBSan against `to
 Three layers, cheapest first.
 
 1. **Stub build, no OF needed** (`tools/check_stub.sh`, Linux/macOS/WSL with g++): compiles every example against `tools/ofstub/` with `-fsanitize=address,undefined`, then runs it headlessly for 200 frames while sending every key and a scripted mouse gesture. Catches type errors, out-of-bounds indexing, use-after-resize, undefined shifts. Run `tools/check_stub.sh 23_broadphase` for one example. The stub is *not* OF: it is the slice of the API the examples use, with real matrix math and no-op drawing. When the real build disagrees, fix the stub.
-2. **Unit tests** (`tests/`, a headless OF project, or `g++ -Itools/ofstub -Itests/src tests/src/*.cpp` with the stub): 19 cases on the shared headers `igme/transform2d.h`, `integrators.h`, `sat.h`, `quadtree.h`, `curves.h`, `astar.h`, which examples 19, 22, 23, 24, 27, 28 and a1 use. Vector form = matrix form, decompose round-trips, SAT = geometric reference, grid = quadtree = brute force, de Casteljau = Bernstein, Verlet and RK4 reproduce ½gt², A* = Manhattan distance.
+2. **Unit tests** (`tests/`, a headless OF project, or `g++ -Itools/ofstub -Itests/src tests/src/*.cpp` with the stub): 22 cases on the shared headers `igme/transform2d.h`, `integrators.h`, `sat.h`, `quadtree.h`, `curves.h`, `astar.h`, which examples 19, 22, 23, 24, 27, 28 and a1 use. Vector form = matrix form, decompose round-trips, SAT = geometric reference, grid = quadtree = brute force, de Casteljau = Bernstein, Verlet and RK4 reproduce ½gt², A* = Manhattan distance.
 3. **Capture and compare** (`tools/capture_all.ps1`, Windows, after building in VS 2022): runs each exe with `--frames 90 --keys ... --capture name.png` (see `igme/harness.h`), collects the PNGs into `tests/captures/`, and `tools/compare_frames.py` diffs them against `tests/baseline/` with the per-example tolerance from `tools/manifest.txt`. First run writes the baselines; later runs catch regressions; `-Accept` rewrites them on purpose. The harness seeds `ofRandom` so layouts repeat; time-driven examples get a looser tolerance.
 
 ## Conventions

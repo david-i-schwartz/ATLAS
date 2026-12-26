@@ -14,6 +14,7 @@ inline bool circleAabb(glm::vec2 c, float r, glm::vec2 box, glm::vec2 half, glm:
     return glm::distance(closest, c) < r;
 }
 inline float side(glm::vec2 p, glm::vec2 q, glm::vec2 x) { return cross2(q - p, x - p); }            // > 0 on one side of p->q, < 0 on the other
+// True only when the segments cross cleanly. Touching at an end, or lying along the same line, counts as no.
 inline bool segmentsCross(glm::vec2 a1, glm::vec2 a2, glm::vec2 b1, glm::vec2 b2) {
     return side(a1, a2, b1) * side(a1, a2, b2) < 0 && side(b1, b2, a1) * side(b1, b2, a2) < 0;
 }
@@ -32,6 +33,7 @@ inline bool satOverlap(const Poly& A, const Poly& B, glm::vec2& mtv) {
     for (const Poly* P : { &A, &B })
         for (size_t i = 0; i < P->pts.size(); i++) {
             glm::vec2 e = P->pts[(i + 1) % P->pts.size()] - P->pts[i];
+            if (e.x == 0 && e.y == 0) continue;                              // the same corner listed twice: this edge has no normal
             glm::vec2 axis = glm::normalize(glm::vec2(-e.y, e.x));
             float minA = 1e9f, maxA = -1e9f, minB = 1e9f, maxB = -1e9f;
             for (auto& q : A.pts) { float d = glm::dot(q, axis); minA = std::min(minA, d); maxA = std::max(maxA, d); }   // project (day 8)

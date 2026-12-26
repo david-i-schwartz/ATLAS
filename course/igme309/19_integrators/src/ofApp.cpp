@@ -6,7 +6,7 @@ void ofApp::setup() { ofSetWindowTitle("19 integrators"); igme::background(30); 
 void ofApp::reset() {
     simTime = 0; acc = 0;
     for (int i = 0; i < 4; i++) {
-        igme::Body2& b = bodies[i]; b.hasPrev = false; trails[i].clear();
+        igme::Body2& b = bodies[i]; trails[i].clear();
         if (mode == Orbit) { b.p = center + glm::vec2(250, 0); b.v = glm::vec2(0, -sqrtf(GM / 250)); }   // circular-orbit speed
         else               { b.p = glm::vec2(80, 650);          b.v = glm::vec2(260, -700); }
         e0[i] = energy(b);

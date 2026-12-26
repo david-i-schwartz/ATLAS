@@ -4,7 +4,7 @@
 Day 20: velocity is the derivative of position, and the accumulator loop from example 14. Day 7: force is a vector. Day 28: `F = m a` gives acceleration as a function of position.
 
 ## What's new
-- One ODE, four steppers. Explicit Euler updates position with the old velocity; semi-implicit with the new one; Verlet never stores velocity at all; RK4 averages four slope estimates.
+- One ODE, four steppers. Explicit Euler updates position with the old velocity; semi-implicit with the new one; Verlet moves with the old acceleration, then updates velocity with the average of the old and new ones; RK4 averages four slope estimates.
 - The score is energy drift: a closed system should keep `KE + PE` constant. Press `-` until the orbit runs at 5 Hz and watch explicit Euler spiral outward while semi-implicit and Verlet merely wobble.
 - Projectile mode has a closed-form answer, so the y error is in pixels.
 
