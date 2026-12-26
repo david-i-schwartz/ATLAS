@@ -7,6 +7,17 @@
 
 namespace atlas { namespace physics {
 
+namespace detail {
+// Bend b straight back to a, and sideB with it. How far is sideB from sideA then, about a? If b spins at w compared to a,
+// the angle changes at dot(w, rate).
+struct TwistOf { float angle; glm::vec3 rate; };
+inline TwistOf twistOf(glm::vec3 a, glm::vec3 b, glm::vec3 sideA, glm::vec3 sideB) {
+    float k = std::max(1.0f + glm::dot(a, b), 1e-6f);
+    glm::vec3 back = sideB - (a + b) * (glm::dot(sideB, a) / k);        // sideB after the shortest turn from b to a
+    return { std::atan2(glm::dot(glm::cross(sideA, back), a), glm::dot(sideA, back)), (a + b) / k };
+}
+} // namespace detail
+
 struct Joint3 {
     enum Kind { Length, Ball, Hinge } kind = Ball;
     int a = 0, b = 0;                       // which bodies
@@ -21,11 +32,16 @@ struct Joint3 {
     float least = -std::numeric_limits<float>::infinity(), most = std::numeric_limits<float>::infinity();
     float motorSpeed = 0.0f, motorTorque = 0.0f;
 
+    // A Ball can have limits too, like a shoulder. bend is the largest angle between axisA and axisB. least and most are
+    // for the twist: the angle about the axis that is left after b is bent straight back to line up with a.
+    float bend = std::numeric_limits<float>::infinity();
+
     // The total pushes of the last step. Leave them here: the next step starts from them.
     Limits along;                           // Length: along the line between the points
     glm::vec3 push{0.0f};                   // Ball and Hinge: on b
     glm::vec2 line{0.0f};                   // Hinge: the twist that keeps the two axes in line
-    Limits stop;                            // Hinge: the twist from the angle limits
+    Limits stop;                            // Ball and Hinge: the twist from the limits least and most
+    Limits stopBend;                        // Ball: the twist from the limit bend
     float motor = 0.0f;                     // Hinge: the twist from the motor
 
     // Ia and Ib turn angular momentum into spin, in the world's axes: see worldInvInertia.
@@ -51,7 +67,10 @@ struct Joint3 {
         solve = glm::determinant(K) > 0.0f ? glm::inverse(K) : glm::mat3(0.0f);
         want = d * (-share / dt);
         both(A, B, Ia, Ib, push);
-        if (kind == Ball) return;
+        if (kind == Ball) {
+            if (hasLimits()) prepareLimits(A, B, Ia, Ib, dt, share);
+            return;
+        }
 
         axis = A.q * axisA;
         glm::vec3 other = B.q * axisB, side = A.q * sideA, sideOfB = B.q * sideB;
@@ -76,6 +95,12 @@ struct Joint3 {
             both(A, B, Ia, Ib, n * along.visit(glm::dot(velocityAt(B, q) - velocityAt(A, p), n), slow, fast, ease));
             return;
         }
+        if (kind == Ball && hasLimits()) {
+            glm::vec3 w = B.w - A.w;
+            twist(A, B, Ia, Ib, axis * stop.visit(glm::dot(w, axis), slow, fast, ease));
+            w = B.w - A.w;
+            twist(A, B, Ia, Ib, t * stopBend.visit(glm::dot(w, t), -std::numeric_limits<float>::infinity(), fastBend, easeBend));
+        }
         if (kind == Hinge) {
             float total = std::clamp(motor + (motorSpeed - glm::dot(B.w - A.w, axis)) * ease, -strongest, strongest);
             twist(A, B, Ia, Ib, axis * (total - motor));
@@ -96,7 +121,29 @@ private:
     glm::vec2 wantLine{0.0f};
     glm::mat3 solve{0.0f};
     glm::mat2 solveLine{0.0f};
-    float ease = 0.0f, slow = 0.0f, fast = 0.0f, strongest = 0.0f;
+    float ease = 0.0f, slow = 0.0f, fast = 0.0f, strongest = 0.0f, easeBend = 0.0f, fastBend = 0.0f;
+
+    bool hasLimits() const { return axisA != glm::vec3(0.0f); }
+    void prepareLimits(Body3& A, Body3& B, const glm::mat3& Ia, const glm::mat3& Ib, float dt, float share) {
+        glm::vec3 lineA = A.q * axisA, lineB = B.q * axisB, side = A.q * sideA;
+        glm::vec3 square = glm::cross(lineA, lineB);
+        float sine = glm::length(square), cosine = glm::dot(lineA, lineB);
+        auto easeAbout = [&](glm::vec3 d) { float k = glm::dot(d, (Ia + Ib) * d); return k > 0.0f ? 1.0f / k : 0.0f; };
+
+        t = sine > 1e-6f ? square / sine : side;            // spin of b about this line bends the joint more
+        easeBend = easeAbout(t);
+        fastBend = detail::allowedSpeed(bend - std::atan2(sine, cosine), share, dt);
+
+        // Spin about the line halfway between the two axes changes the twist without bending. When they point opposite
+        // ways the twist can't be told, so then it is left alone.
+        detail::TwistOf now = detail::twistOf(lineA, lineB, side, B.q * sideB);
+        axis = now.rate;
+        ease = cosine > -0.99f ? easeAbout(axis) : 0.0f;
+        if (ease == 0.0f) stop = {};
+        slow = -detail::allowedSpeed(now.angle - least, share, dt);
+        fast = detail::allowedSpeed(most - now.angle, share, dt);
+        twist(A, B, Ia, Ib, axis * stop.total() + t * stopBend.total());
+    }
 
     void both(Body3& A, Body3& B, const glm::mat3& Ia, const glm::mat3& Ib, glm::vec3 J) {
         A.v -= J * A.invMass;

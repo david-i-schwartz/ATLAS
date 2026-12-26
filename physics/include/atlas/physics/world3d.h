@@ -185,16 +185,21 @@ struct World3 {
         j.kind = Joint3::Ball;
         return join(j, a, b, p, p);
     }
+    // The same with limits, like a shoulder. axis points from a along b, such as down an arm. It may bend up to `bend` radians
+    // away from where it is now, and twist up to `twist` either way (0 to 3).
+    Joint3& addBall(int a, int b, glm::vec3 p, glm::vec3 axis, float bend, float twist = std::numeric_limits<float>::infinity()) {
+        Joint3 j;
+        j.kind = Joint3::Ball;
+        j.bend = bend;
+        j.least = -twist;
+        j.most = twist;
+        setAxis(j, a, b, axis);
+        return join(j, a, b, p, p);
+    }
     Joint3& addHinge(int a, int b, glm::vec3 p, glm::vec3 axis) {
         Joint3 j;
         j.kind = Joint3::Hinge;
-        axis = glm::normalize(axis);
-        glm::vec3 side = glm::normalize(glm::cross(axis, std::abs(axis.z) < 0.9f ? glm::vec3(0, 0, 1) : glm::vec3(1, 0, 0)));
-        glm::quat A = glm::conjugate(solids[a].q), B = glm::conjugate(solids[b].q);
-        j.axisA = A * axis;
-        j.axisB = B * axis;
-        j.sideA = A * side;
-        j.sideB = B * side;
+        setAxis(j, a, b, axis);
         return join(j, a, b, p, p);
     }
     Joint3& addRod(int a, int b, glm::vec3 p, glm::vec3 q) {        // p on a and q on b stay as far apart as they are now
@@ -210,6 +215,15 @@ struct World3 {
     }
 
 private:
+    void setAxis(Joint3& j, int a, int b, glm::vec3 axis) const {
+        axis = glm::normalize(axis);
+        glm::vec3 side = glm::normalize(glm::cross(axis, std::abs(axis.z) < 0.9f ? glm::vec3(0, 0, 1) : glm::vec3(1, 0, 0)));
+        glm::quat A = glm::conjugate(solids[a].q), B = glm::conjugate(solids[b].q);
+        j.axisA = A * axis;
+        j.axisB = B * axis;
+        j.sideA = A * side;
+        j.sideB = B * side;
+    }
     Joint3& join(Joint3 j, int a, int b, glm::vec3 p, glm::vec3 q) {
         j.a = a;
         j.b = b;
