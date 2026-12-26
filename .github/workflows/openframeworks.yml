@@ -1,0 +1,58 @@
+name: Real openFrameworks
+
+on:
+  pull_request:
+    paths: ["core/**", "lessons/**", "physics/include/**", "CMakeLists.txt", ".github/workflows/openframeworks.yml"]
+  workflow_dispatch:
+
+# Builds the graphics core's demo and the examples on Windows with openFrameworks' nightly package, as core/README.md says to.
+# The nightly package changes, so a failure here can come from openFrameworks and not from ATLAS.
+jobs:
+  windows:
+    name: windows (VS 2026, openFrameworks nightly)
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get openFrameworks
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view nightly -R openframeworks/openFrameworks --json assets --jq '.assets[].name'
+          gh release download nightly -R openframeworks/openFrameworks -p '*_vs_2026_64_release.zip' -D of-download
+          7z x -y -oof-unpacked of-download/*.zip > /dev/null
+          ls of-unpacked
+          echo "OF_ROOT=$(cygpath -m "$(ls -d "$PWD"/of-unpacked/*/)")" >> "$GITHUB_ENV"
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DOF_ROOT="$env:OF_ROOT"
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Gather the apps, each with the files it needs
+        shell: bash
+        run: |
+          for bin in core/demo/bin lessons/concepts/*/bin; do
+            app="apps/$(basename "$(dirname "$bin")")"
+            mkdir -p "$app" && cp -r "$bin"/. "$app"/
+            rm -f "$app"/*.pdb "$app"/*.lib "$app"/*.exp "$app"/*.ilk
+          done
+          find apps -type f | xargs ls -la
+      - name: No app is missing a file
+        # This machine has no graphics card, so an app may stop when it asks for a window. Windows gives a
+        # code of its own when a DLL is missing, and that is what this step looks for.
+        shell: pwsh
+        run: |
+          $missing = 0
+          foreach ($exe in Get-ChildItem apps -Recurse -Filter *.exe) {
+            $p = Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName -PassThru
+            $null = $p.Handle
+            Start-Sleep 5
+            if (-not $p.HasExited) { "$($exe.Name): still running after 5 s"; $p.Kill(); continue }
+            "$($exe.Name): stopped with code 0x{0:X8}" -f $p.ExitCode
+            if ($p.ExitCode -in -1073741515, -1073741511) { $missing++ }     # 0xC0000135, 0xC0000139
+          }
+          exit $missing
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-windows-apps
+          path: apps

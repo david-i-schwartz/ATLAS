@@ -2,7 +2,7 @@
 
 Game programming examples in C++ from RIT's School of Interactive Games and Media, being rebuilt into one connected library.
 
-**Status: early.** The graphics core ([`core/`](core/)) and the physics library ([`physics/`](physics/)) have first versions; no lessons or examples have been rebuilt yet.
+**Status: early.** The graphics core ([`core/`](core/)) and the physics library ([`physics/`](physics/)) have first versions, and [three examples](lessons/) use both: billiards, a crate stack, and a ragdoll. No full lessons have been rebuilt yet.
 
 ## What this is
 
@@ -10,7 +10,7 @@ ATLAS began in 2016 as a collection of small, focused examples for learning game
 
 This repository rebuilds that material as a single library. Every topic states what it needs and what it teaches, so the topics form a skill tree you can follow from the basics to any topic.
 
-For physics, math, and collision, a separate browser app, [Game Physics Tutorial](https://david-i-schwartz.github.io/engineeringification/game-physics/), does the teaching, and this repository will hold the matching C++ examples. Students will see and change an idea in the browser, then read and write it in C++ here.
+For physics, math, and collision, a separate browser app, [Game Physics Tutorial](https://david-i-schwartz.github.io/engineeringification/game-physics/), does the teaching, and this repository holds the matching C++ examples. Students will see and change an idea in the browser, then read and write it in C++ here.
 
 ## How it is organized
 
@@ -26,7 +26,7 @@ ATLAS has three tracks that work together, plus the C++ language lessons.
 | Folder | Contents |
 |---|---|
 | [`core/`](core/) | The graphics core and its two engines |
-| [`physics/`](physics/) | The physics library, with no graphics: time steps, overlap tests, contact points, bounce, spin, friction, and stacking, in 2-D and for boxes in 3-D |
+| [`physics/`](physics/) | The physics library, with no graphics: time steps, overlap tests, contact points, bounce, spin, friction, stacking, joints, cloth, and more, in 2-D and 3-D |
 | [`lessons/`](lessons/) | The examples and lessons, by track |
 | [`tree/`](tree/) | The skill tree: one small data file per topic |
 
