@@ -39,11 +39,17 @@ inline void gridPairs(const std::vector<Circle>& o, float cell, std::vector<Pair
 }
 
 // Quadtree: a node holds a few ids, or four children. insert splits a full node; query visits only nodes touching the range.
+// An object that is not fully inside the world goes in the root's `outside` list, and every query returns that list too.
 struct QuadTree {
-    ofRectangle bounds; int capacity, depth; std::vector<int> ids; std::unique_ptr<QuadTree> kids[4];
+    ofRectangle bounds; int capacity, depth; std::vector<int> ids, outside; std::unique_ptr<QuadTree> kids[4];
     QuadTree(ofRectangle b, int cap, int d = 0) : bounds(b), capacity(cap), depth(d) {}
+    bool holds(const ofRectangle& r) const {
+        return r.x >= bounds.x && r.y >= bounds.y && r.x + r.width <= bounds.x + bounds.width && r.y + r.height <= bounds.y + bounds.height;
+    }
     void insert(int id, const std::vector<Circle>& o) {
-        if (!bounds.intersects(aabbOf(o[id]))) return;
+        ofRectangle box = aabbOf(o[id]);
+        if (depth == 0 && !holds(box)) { outside.push_back(id); return; }     // only the root sees these; the children cover the world, not beyond it
+        if (!bounds.intersects(box)) return;
         if (!kids[0] && ((int)ids.size() < capacity || depth >= 8)) { ids.push_back(id); return; }
         if (!kids[0]) {
             float hw = bounds.width / 2, hh = bounds.height / 2;
@@ -57,6 +63,7 @@ struct QuadTree {
         for (auto& k : kids) k->insert(id, o);                                 // an object may land in several children
     }
     void query(const ofRectangle& range, std::vector<int>& out) const {
+        for (int id : outside) out.push_back(id);                              // empty except at the root
         if (!bounds.intersects(range)) return;
         for (int id : ids) out.push_back(id);
         if (kids[0]) for (auto& k : kids) k->query(range, out);

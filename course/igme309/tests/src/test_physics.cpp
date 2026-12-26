@@ -13,8 +13,18 @@ TEST_CASE(all_integrators_match_closed_form_for_constant_acceleration) {
         float h = 1.f / 120, t = 0;
         for (int i = 0; i < 240; i++) { igme::step(k, b, h, g); t += h; }
         float yExact = -20 * t + 0.5f * 9.8f * t * t;
-        float tol = (k == igme::Integrator::Euler || k == igme::Integrator::SemiImplicit) ? 0.2f : (k == igme::Integrator::Verlet ? 0.02f : 1e-3f);   // Eulers: first order. Verlet: exact recurrence but 2p - pPrev amplifies float roundoff. RK4: exact
+        float tol = (k == igme::Integrator::Euler || k == igme::Integrator::SemiImplicit) ? 0.2f : 1e-3f;   // Eulers: first order. Verlet and RK4: exact here, up to float roundoff
         CHECK_NEAR(b.p.y, yExact, tol); CHECK_NEAR(b.p.x, 3 * t, 1e-3f);
+    }
+}
+TEST_CASE(verlet_and_rk4_stay_exact_when_the_step_changes) {
+    auto g = [](glm::vec2) { return glm::vec2(0, -9.81f); };
+    for (igme::Integrator k : { igme::Integrator::Verlet, igme::Integrator::RK4 }) {
+        igme::Body2 b; b.p = { 0, 0 }; b.v = { 3, 2 }; float t = 0;
+        for (float h : { 0.1f, 0.3f, 0.05f, 0.5f, 0.2f }) {
+            igme::step(k, b, h, g); t += h;
+            CHECK_NEAR(b.p.y, 2 * t - 0.5f * 9.81f * t * t, 1e-4f); CHECK_NEAR(b.v.y, 2 - 9.81f * t, 1e-4f);   // the velocity belongs to the same moment as the position
+        }
     }
 }
 TEST_CASE(energy_drift_ranks_the_integrators_on_an_orbit) {
@@ -44,6 +54,14 @@ TEST_CASE(sat_agrees_with_the_geometric_reference) {
         }
     }
 }
+TEST_CASE(sat_ignores_a_corner_listed_twice) {
+    igme::Poly A = igme::makeBox({ 0, 0 }, { 10, 10 }, 0), B = igme::makeBox({ 15, 0 }, { 10, 10 }, 0), far = igme::makeBox({ 25, 0 }, { 10, 10 }, 0);
+    for (int i = 0; i < 4; i++) {
+        igme::Poly A2 = A; A2.pts.insert(A2.pts.begin() + i, A2.pts[i]);
+        glm::vec2 mtv(0);
+        CHECK(igme::satOverlap(A2, B, mtv)); CHECK(igme::nearly(mtv, { 5, 0 })); CHECK(!igme::satOverlap(A2, far, mtv));
+    }
+}
 TEST_CASE(primitive_tests) {
     CHECK(igme::circleCircle({ 0, 0 }, 5, { 7, 0 }, 3)); CHECK(!igme::circleCircle({ 0, 0 }, 5, { 9, 0 }, 3));
     CHECK(igme::aabbAabb({ 0, 0 }, { 5, 5 }, { 8, 0 }, { 4, 4 })); CHECK(!igme::aabbAabb({ 0, 0 }, { 5, 5 }, { 10, 0 }, { 4, 4 }));
@@ -60,5 +78,16 @@ TEST_CASE(grid_and_quadtree_find_exactly_the_brute_force_pairs) {
         igme::quadtreePairs(objs, ofRectangle(0, 0, 800, 600), 6, c, &tc);
         CHECK(a == b); CHECK(a == c);
         CHECK(tb < ta); CHECK(tc < ta);                                       // and they do less work
+    }
+}
+TEST_CASE(quadtree_finds_pairs_that_leave_the_world) {
+    std::vector<igme::Circle> objs = { { { 100, 100 }, 10 }, { { 105, 100 }, 10 }, { { -50, -50 }, 10 }, { { -45, -50 }, 10 }, { { 3, 300 }, 10 }, { { -14, 300 }, 10 } };
+    std::vector<igme::Pair> found, want = { { 0, 1 }, { 2, 3 }, { 4, 5 } };    // both inside; both outside; one across the edge and one outside
+    igme::quadtreePairs(objs, ofRectangle(0, 0, 800, 600), 1, found); CHECK(found == want);
+    for (int trial = 0; trial < 20; trial++) {                                 // a third or so of these are partly or fully outside
+        objs.clear();
+        for (int i = 0; i < 300; i++) objs.push_back({ { ofRandom(-100, 900), ofRandom(-100, 700) }, ofRandom(3, 12) });
+        std::vector<igme::Pair> a, b;
+        igme::bruteForcePairs(objs, a); igme::quadtreePairs(objs, ofRectangle(0, 0, 800, 600), 6, b); CHECK(a == b);
     }
 }

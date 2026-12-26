@@ -38,8 +38,8 @@ void ofApp::update() {
             Ball& a = balls[i]; Ball& b = balls[j];
             glm::vec2 d = b.p - a.p;
             float dist = glm::length(d);
-            if (dist >= a.r + b.r || dist < 1e-4f) continue;               // detection: circles overlap
-            glm::vec2 n = d / dist;                                         // the collision normal
+            if (dist >= a.r + b.r) continue;                                // detection: circles overlap
+            glm::vec2 n = dist > 1e-4f ? d / dist : glm::vec2(1, 0);        // the collision normal (same center: any direction will do)
             float vn = glm::dot(b.v - a.v, n);                              // closing speed along the normal
             if (vn > 0) continue;                                           // already separating: leave it alone
             pBefore = momentum();

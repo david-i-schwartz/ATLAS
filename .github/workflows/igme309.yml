@@ -7,7 +7,7 @@ on:
     paths: ["course/igme309/**", ".github/workflows/igme309.yml"]
 
 # Builds every example with g++ against the openFrameworks API stub (tools/ofstub) under ASan/UBSan, runs each
-# headlessly for 200 frames with a key-and-mouse fuzz, then runs the 19 unit tests on the shared igme headers.
+# headlessly for 200 frames with a key-and-mouse fuzz, then runs the 22 unit tests on the shared igme headers.
 # This does NOT build with real openFrameworks; that is the Windows capture run in tools/capture_all.ps1.
 jobs:
   stub-build-and-tests:
