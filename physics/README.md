@@ -8,6 +8,9 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`shapes2d.h`](include/atlas/physics/shapes2d.h) | The shared 2-D shapes: `Circle`, `Box` (upright or turned), and convex `Polygon` |
 | [`overlap2d.h`](include/atlas/physics/overlap2d.h) | `overlap(a, b)`: do two shapes overlap, and which way out is shortest? It uses the separating axis test (the gap test) for boxes and polygons |
 | [`bounce2d.h`](include/atlas/physics/bounce2d.h) | Moves two bodies apart and makes them bounce, without spin |
+| [`contacts2d.h`](include/atlas/physics/contacts2d.h) | `contacts(a, b)`: the one or two points where two shapes touch, found by clipping |
+| [`body2d.h`](include/atlas/physics/body2d.h) | `Body`: a `Mover` that can also spin, and a push at any point of it |
+| [`friction2d.h`](include/atlas/physics/friction2d.h) | `collide`: one hit with bounce, spin, and friction, all solved together |
 
 ```cpp
 #include "atlas/physics/bounce2d.h"
@@ -23,6 +26,24 @@ if (auto hit = overlap(circle, floorBox)) {
     bounce(ball, floorBody, hit->n, 0.8f);          // the ball now rises at 2.4
 }
 ```
+
+With spin and friction, use a `Body` in place of a `Mover`, and push at the point where the shapes touch:
+
+```cpp
+#include "atlas/physics/contacts2d.h"
+#include "atlas/physics/friction2d.h"
+using namespace atlas::physics;
+
+Box crate{ {0.0f, 0.6f}, {0.5f, 0.5f}, 0.35f }, ground{ {0.0f, -1.0f}, {9.0f, 1.0f} };
+Body a{ { crate.c, {3.0f, -4.0f}, 1.0f / 2.0f }, crate.angle, 0.0f, 1.0f / boxInertia(2.0f, crate.half) };
+Body b{ { ground.c } };                             // no mass given: nothing moves or turns it
+if (auto c = contacts(crate, ground)) {
+    collide(a, b, meetingPoint(*c), c->hit.n, 0.5f, 0.8f);
+    pushApart(a, b, c->hit);
+}
+```
+
+With friction, the simple rule for restitution can add a little energy in some hits. The tutorial's scene Friction in a Hit shows one.
 
 [Game Physics Tutorial](https://david-i-schwartz.github.io/engineeringification/game-physics/) teaches these ideas in the browser. This code is the C++ side.
 
@@ -41,9 +62,9 @@ If CMake can't find glm, add `-DATLAS_GLM_DIR=<folder that holds glm/glm.hpp>` t
 ## How it is checked
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), and each time step with its expected order of accuracy.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
 
-Contact points, spin, friction, stacking, GJK and EPA, and 3-D shapes. No example draws with these headers yet.
+Resting and stacking, GJK and EPA, and 3-D shapes. No example draws with these headers yet.
