@@ -1,0 +1,25 @@
+name: Physics library
+
+on:
+  push:
+    paths: ["physics/**", "core/include/atlas/test.h", ".github/workflows/physics.yml"]
+  pull_request:
+    paths: ["physics/**", "core/include/atlas/test.h", ".github/workflows/physics.yml"]
+
+# Builds the headers in physics/ with their tests under ASan/UBSan, then runs the tests. No openFrameworks needed.
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install glm
+        run: sudo apt-get update && sudo apt-get install -y libglm-dev
+      - name: Configure
+        run: cmake -S physics -B build-physics -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DATLAS_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build build-physics --parallel
+      - name: Test
+        run: ctest --test-dir build-physics --output-on-failure
