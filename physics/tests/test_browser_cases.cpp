@@ -1,6 +1,7 @@
 // Runs the cases in tests/cases/, whose answers came from Game Physics Tutorial's own JavaScript.
 // So the browser scenes and this library are held to the same numbers.
-#include "atlas/physics/bounce2d.h"
+#include "atlas/physics/contacts2d.h"
+#include "atlas/physics/friction2d.h"
 #include "atlas/physics/steps.h"
 #include "atlas/test.h"
 #include <fstream>
@@ -64,4 +65,38 @@ TEST_CASE(browser_step_cases) {
         CHECK_NEAR(x.x, c[9], 1e-3 * size);
         CHECK_NEAR(x.y, c[10], 1e-3 * size);
     }
+}
+
+TEST_CASE(browser_contact_cases) {
+    auto rows = load("contacts.txt");
+    CHECK(rows.size() == 200);
+    for (auto& c : rows) {
+        auto got = contacts(Box{ { c[0], c[1] }, { c[2], c[3] }, c[4] }, Box{ { c[5], c[6] }, { c[7], c[8] }, c[9] });
+        int count = int(c[10]);
+        CHECK(got && got->count == count);
+        if (!got || got->count != count) continue;
+        for (int i = 0; i < count; ++i) {                          // in any order
+            const float* want = &c[11 + 3 * i];
+            bool found = false;
+            for (int k = 0; k < count; ++k)
+                found = found || (glm::length(got->at[k].p - vec2(want[0], want[1])) < 1e-3f && std::abs(got->at[k].depth - want[2]) < 1e-3f);
+            CHECK(found);
+        }
+    }
+}
+
+TEST_CASE(browser_friction_cases) {
+    auto rows = load("friction.txt");
+    CHECK(rows.size() == 200);
+    int grips = 0;
+    for (auto& c : rows) {
+        auto body = [&](int i) { return Body{ { { c[i], c[i + 1] }, { c[i + 2], c[i + 3] }, c[i + 5] }, 0, c[i + 4], c[i + 6] }; };
+        Body a = body(0), b = body(7);
+        Push got = collide(a, b, { c[14], c[15] }, { c[16], c[17] }, c[18], c[19]);
+        CHECK(got.grips == (c[20] == 1.0f));
+        grips += got.grips;
+        const float have[] = { a.v.x, a.v.y, a.w, b.v.x, b.v.y, b.w };
+        for (int i = 0; i < 6; ++i) CHECK_NEAR(have[i], c[21 + i], 2e-3 * std::max(1.0f, std::abs(c[21 + i])));
+    }
+    CHECK(grips > 50 && grips < 150);
 }
