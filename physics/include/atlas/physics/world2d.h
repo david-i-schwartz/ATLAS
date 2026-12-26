@@ -1,5 +1,5 @@
 #pragma once
-// atlas/physics/world2d.h -- boxes and circles that fall, slide, rest, and stack.
+// atlas/physics/world2d.h -- boxes and circles that fall, slide, rest, and stack, and joints that hold them together.
 //
 // Put solids in a World, and call step() with a fixed time step. Each step finds every point where two
 // solids touch, and then goes around all of the points several times, adjusting the push at each one.
@@ -8,6 +8,7 @@
 // passes. Fast, small solids can jump past each other between steps, because nothing checks the path between.
 #include "atlas/physics/contacts2d.h"
 #include "atlas/physics/friction2d.h"
+#include "atlas/physics/joints2d.h"
 #include <vector>
 
 namespace atlas { namespace physics {
@@ -34,6 +35,9 @@ inline Solid makeCircle(glm::vec2 center, float radius, float mass) {
     if (mass > 0.0f) { s.invMass = 1.0f / mass; s.invInertia = 1.0f / discInertia(mass, radius); }
     return s;
 }
+// A fixed point with no size, to hang things from. Nothing hits it.
+inline Solid makePin(glm::vec2 at) { return makeBox(at, glm::vec2(0.0f), 0.0f); }
+inline bool isPin(const Solid& s) { return s.radius == 0.0f && s.half == glm::vec2(0.0f); }
 
 inline std::optional<Contacts> contacts(const Solid& a, const Solid& b) {
     Circle ca{ a.x, a.radius }, cb{ b.x, b.radius };
@@ -57,6 +61,7 @@ struct Touch {
 struct World {
     std::vector<Solid> solids;
     std::vector<Touch> touches;     // from the last step. Leave them here: the next step starts from their pushes
+    std::vector<Joint> joints;
 
     glm::vec2 gravity{0.0f, -9.81f};
     float friction = 0.5f;
@@ -70,15 +75,51 @@ struct World {
     void step(float dt) {
         for (Solid& s : solids) if (s.invMass > 0.0f) s.v += gravity * dt;
         findTouches(dt);
+        for (Joint& j : joints) j.prepare(solids[j.a], solids[j.b], dt, share);     // these also start from the pushes of the last step
         for (const Touch& c : touches) push(c, c.jn, c.jt);     // start from the pushes of the last step
-        for (int k = 0; k < passes; ++k) for (Touch& c : touches) visit(c);
+        for (int k = 0; k < passes; ++k) {
+            for (Joint& j : joints) j.visit(solids[j.a], solids[j.b]);
+            for (Touch& c : touches) visit(c);                  // after the joints, so that nothing sinks into the floor
+        }
         for (Solid& s : solids) {
             s.x += s.v * dt;
             s.angle += s.w * dt;
         }
     }
 
+    // Each of these joins solids a and b, where they are now. The points p and q are places in the world. To change a
+    // joint, such as its limits or its motor, use what comes back, or joints[...]. Adding another joint can move it.
+    Joint& addHinge(int a, int b, glm::vec2 p) {
+        Joint j;
+        j.kind = Joint::Hinge;
+        j.start = solids[b].angle - solids[a].angle;
+        return join(j, a, b, p, p);
+    }
+    Joint& addRod(int a, int b, glm::vec2 p, glm::vec2 q) {     // p on a and q on b stay as far apart as they are now
+        Joint& j = addCord(a, b, p, q, glm::length(q - p));
+        j.shortest = j.longest;
+        return j;
+    }
+    Joint& addCord(int a, int b, glm::vec2 p, glm::vec2 q, float length) {      // no farther apart than length
+        Joint j;
+        j.kind = Joint::Length;
+        j.longest = length;
+        return join(j, a, b, p, q);
+    }
+
 private:
+    Joint& join(Joint j, int a, int b, glm::vec2 p, glm::vec2 q) {
+        j.a = a;
+        j.b = b;
+        j.atA = ownPoint(solids[a], p);
+        j.atB = ownPoint(solids[b], q);
+        joints.push_back(j);
+        return joints.back();
+    }
+    bool heldApart(int a, int b) const {        // joined solids pass through each other, unless the joint says otherwise
+        for (const Joint& j : joints) if (!j.collide && ((j.a == a && j.b == b) || (j.a == b && j.b == a))) return true;
+        return false;
+    }
     glm::vec2 parting(const Touch& c) const { return velocityAt(solids[c.b], c.p) - velocityAt(solids[c.a], c.p); }
     void push(const Touch& c, float jn, float jt) {
         glm::vec2 J = c.n * jn + c.t() * jt;
@@ -100,9 +141,9 @@ private:
         for (int i = 0; i < count; ++i)
             for (int j = i + 1; j < count; ++j) {       // every pair. A big world needs a grid or a tree here
                 const Solid &a = solids[i], &b = solids[j];
-                if (a.invMass + b.invMass + a.invInertia + b.invInertia == 0.0f) continue;
+                if (a.invMass + b.invMass + a.invInertia + b.invInertia == 0.0f || isPin(a) || isPin(b)) continue;
                 std::optional<Contacts> found = contacts(a, b);
-                if (!found) continue;
+                if (!found || heldApart(i, j)) continue;
                 for (int k = 0; k < found->count; ++k) {
                     Touch c;
                     c.a = i;

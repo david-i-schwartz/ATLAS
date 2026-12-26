@@ -11,6 +11,8 @@
 #include "atlas/physics/contacts3d.h"
 #include "atlas/physics/convex2d.h"
 #include "atlas/physics/friction2d.h"
+#include "atlas/physics/joints2d.h"
+#include "atlas/physics/joints3d.h"
 #include "atlas/physics/overlap2d.h"
 #include "atlas/physics/overlap3d.h"
 #include "atlas/physics/pairs2d.h"

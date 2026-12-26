@@ -1,10 +1,11 @@
 #pragma once
-// atlas/physics/world3d.h -- 3D boxes that fall, tumble, slide, rest, and stack.
+// atlas/physics/world3d.h -- 3D boxes that fall, tumble, slide, rest, and stack, and joints that hold them together.
 //
 // This is world2d.h again with one more dimension, and the same limits: the answer is close, not exact, it
 // tests every pair, and fast, small boxes can jump past each other between steps.
 #include "atlas/physics/body3d.h"
 #include "atlas/physics/contacts3d.h"
+#include "atlas/physics/joints3d.h"
 
 namespace atlas { namespace physics {
 
@@ -21,6 +22,9 @@ inline Solid3 makeBox3(glm::vec3 center, glm::vec3 half, float mass, glm::quat q
     if (mass > 0.0f) { s.invMass = 1.0f / mass; s.invMoments = 1.0f / boxMoments(mass, half); }
     return s;
 }
+// A fixed point with no size, to hang things from. Nothing hits it.
+inline Solid3 makePin3(glm::vec3 at) { return makeBox3(at, glm::vec3(0.0f), 0.0f); }
+inline bool isPin(const Solid3& s) { return s.half == glm::vec3(0.0f); }
 
 // One point where two solids touch, and the pushes there.
 struct Touch3 {
@@ -36,6 +40,7 @@ struct Touch3 {
 struct World3 {
     std::vector<Solid3> solids;
     std::vector<Touch3> touches;    // from the last step. Leave them here: the next step starts from their pushes
+    std::vector<Joint3> joints;
 
     glm::vec3 gravity{0.0f, -9.81f, 0.0f};
     float friction = 0.5f;
@@ -53,15 +58,62 @@ struct World3 {
             turnsInto.push_back(worldInvInertia(s));
         }
         findTouches(dt);
+        for (Joint3& j : joints) j.prepare(solids[j.a], solids[j.b], turnsInto[j.a], turnsInto[j.b], dt, share);
         for (const Touch3& c : touches) push(c, c.n * c.jn + c.t * c.jt.x + c.u * c.jt.y);     // start from the last step's pushes
-        for (int k = 0; k < passes; ++k) for (Touch3& c : touches) visit(c);
+        for (int k = 0; k < passes; ++k) {
+            for (Joint3& j : joints) j.visit(solids[j.a], solids[j.b], turnsInto[j.a], turnsInto[j.b]);
+            for (Touch3& c : touches) visit(c);         // after the joints, so that nothing sinks into the floor
+        }
         for (Solid3& s : solids) {
             s.x += s.v * dt;
             turn(s, dt);
         }
     }
 
+    // Each of these joins solids a and b, where they are now. The points p and q are places in the world, and axis is a
+    // direction in it. To change a joint, use what comes back, or joints[...]. Adding another joint can move it.
+    Joint3& addBall(int a, int b, glm::vec3 p) {
+        Joint3 j;
+        j.kind = Joint3::Ball;
+        return join(j, a, b, p, p);
+    }
+    Joint3& addHinge(int a, int b, glm::vec3 p, glm::vec3 axis) {
+        Joint3 j;
+        j.kind = Joint3::Hinge;
+        axis = glm::normalize(axis);
+        glm::vec3 side = glm::normalize(glm::cross(axis, std::abs(axis.z) < 0.9f ? glm::vec3(0, 0, 1) : glm::vec3(1, 0, 0)));
+        glm::quat A = glm::conjugate(solids[a].q), B = glm::conjugate(solids[b].q);
+        j.axisA = A * axis;
+        j.axisB = B * axis;
+        j.sideA = A * side;
+        j.sideB = B * side;
+        return join(j, a, b, p, p);
+    }
+    Joint3& addRod(int a, int b, glm::vec3 p, glm::vec3 q) {        // p on a and q on b stay as far apart as they are now
+        Joint3& j = addCord(a, b, p, q, glm::length(q - p));
+        j.shortest = j.longest;
+        return j;
+    }
+    Joint3& addCord(int a, int b, glm::vec3 p, glm::vec3 q, float length) {     // no farther apart than length
+        Joint3 j;
+        j.kind = Joint3::Length;
+        j.longest = length;
+        return join(j, a, b, p, q);
+    }
+
 private:
+    Joint3& join(Joint3 j, int a, int b, glm::vec3 p, glm::vec3 q) {
+        j.a = a;
+        j.b = b;
+        j.atA = ownPoint(solids[a], p);
+        j.atB = ownPoint(solids[b], q);
+        joints.push_back(j);
+        return joints.back();
+    }
+    bool heldApart(int a, int b) const {        // joined solids pass through each other, unless the joint says otherwise
+        for (const Joint3& j : joints) if (!j.collide && ((j.a == a && j.b == b) || (j.a == b && j.b == a))) return true;
+        return false;
+    }
     std::vector<glm::mat3> turnsInto;       // for each solid, the matrix that turns angular momentum into spin
 
     glm::vec3 parting(const Touch3& c) const { return velocityAt(solids[c.b], c.p) - velocityAt(solids[c.a], c.p); }
@@ -89,8 +141,9 @@ private:
             for (int j = i + 1; j < count; ++j) {       // every pair. A big world needs a grid or a tree here
                 const Solid3 &a = solids[i], &b = solids[j];
                 if (a.invMass + b.invMass == 0.0f && a.invMoments + b.invMoments == glm::vec3(0.0f)) continue;
+                if (isPin(a) || isPin(b)) continue;
                 std::optional<Contacts3> found = contacts(Box3{ a.x, a.half, a.q }, Box3{ b.x, b.half, b.q });
-                if (!found) continue;
+                if (!found || heldApart(i, j)) continue;
                 for (const Contact3& point : found->at) {
                     Touch3 c;
                     c.a = i;
