@@ -3,7 +3,9 @@
 #include "atlas/physics/contacts2d.h"
 #include "atlas/physics/convex2d.h"
 #include "atlas/physics/friction2d.h"
+#include "atlas/physics/pairs2d.h"
 #include "atlas/physics/steps.h"
+#include "atlas/physics/sweep2d.h"
 #include "atlas/physics/world2d.h"
 #include "atlas/physics/world3d.h"
 #include "atlas/test.h"
@@ -212,5 +214,36 @@ TEST_CASE(browser_boxes3_cases) {
         for (Solid3& s : w.solids)
             for (float f : { s.x.x, s.x.y, s.x.z, s.v.x, s.v.y, s.v.z, s.w.x, s.w.y, s.w.z, s.q.w, s.q.x, s.q.y, s.q.z }) CHECK_NEAR(f, next(), 5e-3);
         CHECK(p == c.data() + c.size());
+    }
+}
+
+TEST_CASE(browser_sweep_cases) {
+    auto rows = load("sweep.txt");
+    CHECK(rows.size() == 80);
+    for (auto& c : rows) {
+        auto h = sweep(Box{ { c[0], c[1] }, { c[2], c[3] } }, { c[4], c[5] }, Box{ { c[6], c[7] }, { c[8], c[9] } }, 1000);
+        CHECK(bool(h) == (c[10] == 1.0f));
+        if (h) CHECK_NEAR(h->time, c[11], 1e-4 * (1 + c[11]));
+    }
+}
+
+TEST_CASE(browser_pair_cases) {
+    auto rows = load("pairs.txt");
+    CHECK(rows.size() == 8);
+    for (auto& c : rows) {
+        int n = int(c[1]);
+        std::vector<Circle> discs;
+        std::vector<Bounds> all;
+        for (int i = 0; i < n; ++i) {
+            discs.push_back({ { c[2 + 2 * i], c[3 + 2 * i] }, c[0] });
+            all.push_back(bounds(discs.back()));
+        }
+        std::vector<Pair> want;
+        for (std::size_t i = 2 + 2 * std::size_t(n); i < c.size(); i += 2) want.push_back({ int(c[i]), int(c[i + 1]) });
+        for (const std::vector<Pair>& close : { everyPair(all), gridPairs(all, 1.0f), quadtreePairs(all) }) {
+            std::vector<Pair> got;
+            for (Pair p : close) if (overlap(discs[p.first], discs[p.second])) got.push_back(p);
+            CHECK(got == want);
+        }
     }
 }
