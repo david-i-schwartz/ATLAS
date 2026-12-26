@@ -3,7 +3,7 @@
 #include "atlas/physics/contacts2d.h"
 #include "atlas/physics/convex2d.h"
 #include "atlas/physics/friction2d.h"
-#include "atlas/physics/pairs2d.h"
+#include "atlas/physics/pairs.h"
 #include "atlas/physics/springs.h"
 #include "atlas/physics/steps.h"
 #include "atlas/physics/sweep2d.h"

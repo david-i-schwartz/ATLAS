@@ -29,11 +29,12 @@ add_executable(atlas_test_physics
     tests/main.cpp tests/test_steps.cpp tests/test_overlap2d.cpp tests/test_bounce2d.cpp
     tests/test_contacts2d.cpp tests/test_friction2d.cpp tests/test_world2d.cpp tests/test_convex2d.cpp
     tests/test_turning3d.cpp tests/test_contacts3d.cpp tests/test_world3d.cpp
-    tests/test_pairs2d.cpp tests/test_sweep2d.cpp tests/test_springs.cpp
+    tests/test_pairs.cpp tests/test_sweep2d.cpp tests/test_springs.cpp
     tests/test_closest.cpp tests/test_overlap3d.cpp tests/test_rays.cpp
     tests/test_joints2d.cpp tests/test_joints3d.cpp
     tests/test_steering.cpp
     tests/test_particles.cpp
+    tests/test_trees.cpp
     tests/test_browser_cases.cpp)
 # core/include is only for the small test framework, atlas/test.h
 target_include_directories(atlas_test_physics PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../core/include)

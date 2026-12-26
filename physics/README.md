@@ -16,7 +16,9 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`world2d.h`](include/atlas/physics/world2d.h) | `World`: boxes and circles that fall, slide, rest, and stack, with joints between them |
 | [`joints2d.h`](include/atlas/physics/joints2d.h) | `Joint`: rods, cords, and hinges with angle limits and motors |
 | [`sweep2d.h`](include/atlas/physics/sweep2d.h) | `sweep`: when a fast upright box first touches another, so that it can't jump past a thin wall |
-| [`pairs2d.h`](include/atlas/physics/pairs2d.h) | Which pairs are close enough to test: every pair, a grid, or a quadtree |
+| [`bounds.h`](include/atlas/physics/bounds.h) | `bounds(shape)`: an upright box around a shape |
+| [`pairs.h`](include/atlas/physics/pairs.h) | Which pairs are close enough to test: every pair, a grid, a quadtree or octree, or sort and sweep. They all give the same list |
+| [`trees.h`](include/atlas/physics/trees.h) | `Tree`, a bounding volume hierarchy (BVH), finds what a ray hits first and what is in an area. `KdTree` finds the closest points |
 | [`closest.h`](include/atlas/physics/closest.h) | `closest(a, b)`: the closest point of a shape, or the closest pair of points on two shapes |
 | [`rays.h`](include/atlas/physics/rays.h) | `cast(ray, shape)`: what a ray hits, how far away, and which way the surface faces |
 | [`overlap3d.h`](include/atlas/physics/overlap3d.h) | `overlap` for spheres and capsules, against each other, triangles, and 3-D boxes |
@@ -72,7 +74,7 @@ world.solids.push_back(makeCircle({3.0f, 2.0f}, 0.5f, 5.0f));
 for (int i = 0; i < 240; ++i) world.step(1.0f / 60.0f);                     // 4 seconds: the stack stands still
 ```
 
-A `World` gives a close answer, not an exact one. A tall stack, a leaning one, or a heavy crate on light ones needs a shorter step or more passes. It tests every pair, and it does not catch fast, small shapes that jump past each other between steps. (`pairs2d.h` and `sweep2d.h` can help with those two, but `World` does not use them yet.)
+A `World` gives a close answer, not an exact one. A tall stack, a leaning one, or a heavy crate on light ones needs a shorter step or more passes. It tests every pair, and it does not catch fast, small shapes that jump past each other between steps. (`pairs.h` and `sweep2d.h` can help with those two, but `World` does not use them yet.)
 
 `World3` works the same way: `makeBox3({0.0f, 1.0f, 0.0f}, glm::vec3(0.5f), 10.0f)` makes a crate, and y is up unless you change `gravity`.
 
@@ -156,6 +158,29 @@ for (int i = 0; i < 50; ++i) move(birds[i], push[i] + 0.5f * seek(birds[i], goal
 
 `avoid` steers around round obstacles, moving or still. It only nudges, so a crowd can still squeeze somebody. When touching must be impossible, use `World`.
 
+With many shapes, a tree saves most of the work:
+
+```cpp
+#include "atlas/physics/trees.h"
+using namespace atlas::physics;
+
+std::vector<Triangle<glm::vec3>> hills = loadHills();                       // your own, maybe thousands
+std::vector<Bounds3> boxes;
+for (const auto& t : hills) boxes.push_back(bounds(t));
+Tree<glm::vec3> tree(boxes);
+Ray<glm::vec3> down{ {3, 100, 7}, {0, -1, 0} };
+if (auto found = tree.cast(down, [&](int i, const Ray<glm::vec3>& ray) { return cast(ray, hills[i]); })) {
+    // found->i is the triangle, and found->hit.p is the place on the ground
+}
+```
+
+| To find | Use |
+|---|---|
+| Which pairs may touch, when most of them move | `sweepPairs`, `gridPairs` (2-D), `quadtreePairs`, or `octreePairs` |
+| What a ray hits, or what is in an area | `Tree`. Call `refit` when things have moved a little |
+| The closest points, such as the nearest pickup | `KdTree` |
+| Pairs among fewer than about 50 things | `everyPair` |
+
 Particles don't touch each other, so there can be many of them. This is smoke:
 
 ```cpp
@@ -203,7 +228,7 @@ If your own project includes `<windows.h>`, define `NOMINMAX` before it. Otherwi
 GitHub builds the library and runs every test after each change: on Linux with g++ and clang++, and on Windows with Visual Studio 2022 and 2026, in Debug and Release.
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
