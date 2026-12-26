@@ -4,7 +4,7 @@ Read this before doing anything in this repository.
 
 ## What this repo is
 
-ATLAS is the rebuild of RIT IGM's game programming tutorials into one connected library of C++ examples with a skill tree. A separate browser app (HTML and JavaScript, not built yet) teaches the game physics topics; the examples here show the same ideas in C++. The owner and reviewer is Dave (David I. Schwartz). The original material is about 720 repositories in `github.com/IGME-RIT`, indexed by two Google Docs:
+ATLAS is the rebuild of RIT IGM's game programming tutorials into one connected library of C++ examples with a skill tree. A separate browser app, [Game Physics Tutorial](https://david-i-schwartz.github.io/engineeringification/game-physics/) (HTML and JavaScript), teaches the game physics topics; the examples here show the same ideas in C++. The owner and reviewer is Dave (David I. Schwartz). The original material is about 720 repositories in `github.com/IGME-RIT`, indexed by two Google Docs:
 
 - Main index: https://docs.google.com/document/d/1EKs9Ygo_ZQgcp35BbByWP6Qgha-rw2FpL-B5Bq4IchM/edit
 - Physics Extras: https://docs.google.com/document/d/1nEZmMIvhlc_5_-0gXTH4BelhzFEg4vB3fk_TF0OucUc/edit
@@ -45,7 +45,8 @@ Ask Dave. Do not assume an answer.
 ## How to work
 
 - One lesson per session and per pull request.
-- Lesson work goes on a branch and into a pull request for Dave. Do not push lesson work to `main`, and do not merge your own pull request.
+- Lesson work goes on a branch and into a pull request for Dave. Do not push lesson work to `main`.
+- Do not merge your own pull request, with one exception (Dave, 2026-12-26): a pull request that changes only the IGME 309 examples (`course/igme309/`) or the physics library (`physics/`), with their own test workflows and README lines, may be merged once its checks pass. Tell Dave each time. Everything else waits for Dave.
 - Port the idea, not the boilerplate. An original example is one large `main.cpp` that mixes window, shader and draw code with the idea being taught. The rebuilt lesson keeps the idea in plain C++ and draws through the graphics core.
 - Keep the credits. Copy the original authors' names from the source header into the lesson, keep the GPL notice, and list the original repositories the lesson came from.
 - When you find a bug in an original, fix it and record it in the lesson's notes: what was wrong and what you changed.
