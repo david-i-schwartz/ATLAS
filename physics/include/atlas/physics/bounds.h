@@ -3,6 +3,7 @@
 //
 // If the bounds of two shapes are apart, then so are the shapes. pairs.h and trees.h work on lists of bounds.
 #include "atlas/physics/contacts3d.h"
+#include "atlas/physics/hull.h"
 #include "atlas/physics/shapes.h"
 #include "atlas/physics/shapes2d.h"
 
@@ -32,6 +33,11 @@ inline Bounds3 bounds(const Box3& s) {
     glm::mat3 R = glm::mat3_cast(s.q);
     glm::vec3 reach = glm::abs(R[0]) * s.half.x + glm::abs(R[1]) * s.half.y + glm::abs(R[2]) * s.half.z;
     return { s.c - reach, s.c + reach };
+}
+inline Bounds3 bounds(const Hull& s) {
+    Bounds3 b{ s.pts[0], s.pts[0] };
+    for (glm::vec3 p : s.pts) b = { glm::min(b.lo, p), glm::max(b.hi, p) };
+    return b;
 }
 template <class V> Range<V> bounds(const Segment<V>& s) { return { glm::min(s.a, s.b), glm::max(s.a, s.b) }; }
 template <class V> Range<V> bounds(const Capsule<V>& s) { return { glm::min(s.a, s.b) - s.r, glm::max(s.a, s.b) + s.r }; }

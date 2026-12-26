@@ -163,4 +163,49 @@ inline Hull hull(const std::vector<glm::vec3>& points) {
     return answer;
 }
 
+// The mass, center of mass, and inertia of a solid hull of even density. In the axes that the columns of `axes` give, the
+// inertia is just three moments. These are its main axes: it can spin steadily about them.
+struct HullMass {
+    glm::vec3 center{0.0f}, moments{0.0f};
+    glm::mat3 axes{1.0f};
+    float volume = 0.0f;
+};
+inline HullMass massOf(const Hull& h, float mass) {
+    // Add up a tetrahedron from the first corner to each face.
+    glm::dvec3 from(h.pts[0]), sum(0.0);
+    glm::dmat3 square(0.0);                                 // the sum of p p^T over the volume
+    double six = 0.0;                                       // 6 times the volume
+    for (const std::array<int, 3>& f : h.faces) {
+        glm::dvec3 a = glm::dvec3(h.pts[f[0]]) - from, b = glm::dvec3(h.pts[f[1]]) - from, c = glm::dvec3(h.pts[f[2]]) - from, s = a + b + c;
+        double v = glm::dot(a, glm::cross(b, c));
+        six += v;
+        sum += s * (v / 4.0);
+        square += (glm::outerProduct(s, s) + glm::outerProduct(a, a) + glm::outerProduct(b, b) + glm::outerProduct(c, c)) * (v / 20.0);
+    }
+    HullMass out;
+    if (!(six > 0.0)) return out;
+    glm::dvec3 center = sum / six;
+    glm::dmat3 C = (square / six - glm::outerProduct(center, center)) * double(mass), axes(1.0);
+    // Turn the axes, two at a time, until everything off the diagonal is gone (Jacobi's method).
+    for (int round = 0; round < 60; ++round) {
+        int i = 0, j = 1;
+        if (std::abs(C[0][2]) > std::abs(C[i][j])) { i = 0; j = 2; }
+        if (std::abs(C[1][2]) > std::abs(C[i][j])) { i = 1; j = 2; }
+        if (std::abs(C[i][j]) <= 1e-12 * (C[0][0] + C[1][1] + C[2][2])) break;
+        double angle = 0.5 * std::atan2(2.0 * C[i][j], C[i][i] - C[j][j]), co = std::cos(angle), si = std::sin(angle);
+        glm::dmat3 J(1.0);
+        J[i][i] = J[j][j] = co;
+        J[i][j] = si;
+        J[j][i] = -si;
+        C = glm::transpose(J) * C * J;
+        axes = axes * J;
+    }
+    if (glm::determinant(axes) < 0.0) axes[2] = -axes[2];
+    out.center = glm::vec3(from + center);
+    out.moments = glm::vec3(glm::dvec3(C[1][1] + C[2][2], C[0][0] + C[2][2], C[0][0] + C[1][1]));
+    out.axes = glm::mat3(axes);
+    out.volume = float(six / 6.0);
+    return out;
+}
+
 }} // namespace atlas::physics

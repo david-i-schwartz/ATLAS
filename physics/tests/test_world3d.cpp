@@ -31,7 +31,7 @@ TEST_CASE(a_stack3_rests_and_each_level_holds_the_weight_above_it) {
     World3 w = stack(4), start = w;
     run(w, 4);
     CHECK(moved(w, start) < 0.03f && fastest(w) < 0.01f);
-    CHECK(w.touches.size() >= 16 && w.touches.size() <= 32);       // 4 corners a level, or more once a crate has turned a hair
+    CHECK(w.touches.size() == 16);       // 4 corners a level
     for (int level = 0; level < 4; ++level) {
         float force = 0;
         for (const Touch3& c : w.touches) if (c.a == level) force += c.jn / dt;

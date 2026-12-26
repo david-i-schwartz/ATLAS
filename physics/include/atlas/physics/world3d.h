@@ -1,45 +1,137 @@
 #pragma once
-// atlas/physics/world3d.h -- 3D boxes that fall, tumble, slide, rest, and stack, and joints that hold them together.
+// atlas/physics/world3d.h -- 3D solids that fall, tumble, slide, rest, and stack, and joints that hold them together.
 //
 // This is world2d.h again with one more dimension: the answer is close, not exact, a tree finds the solids that are close
 // together, and a fast solid is stopped at what it hits on the way.
 #include "atlas/physics/body3d.h"
-#include "atlas/physics/contacts3d.h"
+#include "atlas/physics/contacts_convex3d.h"
 #include "atlas/physics/joints3d.h"
 #include "atlas/physics/world2d.h"
 
 namespace atlas { namespace physics {
 
+// A Body3 with a shape: a hull if it has one, a capsule if radius is above 0, and a box if not.
 struct Solid3 : Body3 {
-    glm::vec3 half{0.0f};       // half of each side
+    glm::vec3 half{0.0f};       // a box: half of each side. A capsule: only y counts, half the distance between its two ends
+    float radius = 0.0f;
+    Hull hull;                  // from its center of mass, in its own axes
 };
 
-// mass 0 makes a box that nothing can move, like a floor.
-inline Solid3 makeBox3(glm::vec3 center, glm::vec3 half, float mass, glm::quat q = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) {
+inline bool isHull(const Solid3& s) { return !s.hull.pts.empty(); }
+inline Box3 asBox(const Solid3& s) { return { s.x, s.half, s.q }; }
+inline Capsule3 asCapsule(const Solid3& s) {
+    glm::vec3 up = s.q * glm::vec3(0.0f, s.half.y, 0.0f);
+    return { s.x - up, s.x + up, s.radius };
+}
+inline Hull asHull(const Solid3& s) {
+    Hull h = s.hull;
+    for (glm::vec3& p : h.pts) p = s.x + s.q * p;
+    return h;
+}
+// Calls use(shape) with the shape where it is now, such as a Box3.
+template <class Use> auto withShape(const Solid3& s, Use use) { return isHull(s) ? use(asHull(s)) : s.radius > 0.0f ? use(asCapsule(s)) : use(asBox(s)); }
+
+namespace detail {
+inline Solid3 solidAt(glm::vec3 x, glm::quat q, float mass, glm::vec3 moments) {
     Solid3 s;
-    s.x = center;
-    s.half = half;
+    s.x = x;
     s.q = q;
-    if (mass > 0.0f) { s.invMass = 1.0f / mass; s.invMoments = 1.0f / boxMoments(mass, half); }
+    if (mass > 0.0f) { s.invMass = 1.0f / mass; s.invMoments = 1.0f / moments; }
+    return s;
+}
+} // namespace detail
+
+// In each of these, mass 0 makes a solid that nothing can move, like a floor.
+inline Solid3 makeBox3(glm::vec3 center, glm::vec3 half, float mass, glm::quat q = glm::quat(1.0f, 0.0f, 0.0f, 0.0f)) {
+    Solid3 s = detail::solidAt(center, q, mass, boxMoments(mass, half));
+    s.half = half;
+    return s;
+}
+inline Solid3 makeBall3(glm::vec3 center, float radius, float mass) {
+    Solid3 s = detail::solidAt(center, glm::quat(1.0f, 0.0f, 0.0f, 0.0f), mass, capsuleMoments(mass, 0.0f, radius));
+    s.radius = radius;
+    return s;
+}
+// a and b are the middles of its two round ends.
+inline Solid3 makeCapsule3(glm::vec3 a, glm::vec3 b, float radius, float mass) {
+    float half = 0.5f * glm::length(b - a);
+    glm::vec3 up(0.0f, 1.0f, 0.0f), d = half > 0.0f ? (b - a) / (2.0f * half) : up;
+    // The turn that takes y to d. If d points straight down, any half turn about a level line will do.
+    glm::quat q = d.y > -0.9999f ? glm::normalize(glm::quat(1.0f + d.y, glm::cross(up, d))) : glm::quat(0.0f, 1.0f, 0.0f, 0.0f);
+    Solid3 s = detail::solidAt((a + b) * 0.5f, q, mass, capsuleMoments(mass, half, radius));
+    s.half.y = half;
+    s.radius = radius;
+    return s;
+}
+// The convex hull of these places in the world. Its x is its center of mass. The points must not all be in one plane.
+inline Solid3 makeHull3(const std::vector<glm::vec3>& points, float mass) {
+    Hull h = hull(points);
+    HullMass m = massOf(h, mass > 0.0f ? mass : 1.0f);
+    Solid3 s = detail::solidAt(m.center, glm::normalize(glm::quat_cast(m.axes)), mass, m.moments);
+    for (glm::vec3& p : h.pts) p = glm::conjugate(s.q) * (p - s.x);
+    s.hull = h;
     return s;
 }
 // A fixed point with no size, to hang things from. Nothing hits it.
 inline Solid3 makePin3(glm::vec3 at) { return makeBox3(at, glm::vec3(0.0f), 0.0f); }
-inline bool isPin(const Solid3& s) { return s.half == glm::vec3(0.0f); }
+inline bool isPin(const Solid3& s) { return s.half == glm::vec3(0.0f) && s.radius == 0.0f && !isHull(s); }
 
-inline Bounds3 bounds(const Solid3& s) { return bounds(Box3{ s.x, s.half, s.q }); }
+inline Bounds3 bounds(const Solid3& s) { return withShape(s, [](const auto& shape) { return bounds(shape); }); }
+inline std::optional<Contacts3> contacts(const Solid3& a, const Solid3& b) {
+    return withShape(a, [&](const auto& sa) { return withShape(b, [&](const auto& sb) { return contacts(sa, sb); }); });
+}
 
 // Half of the thinnest way through it, how far it reaches from its center, and a copy with every side moved in.
-inline float thinnest(const Solid3& s) { return std::min(s.half.x, std::min(s.half.y, s.half.z)); }
-inline float widest(const Solid3& s) { return glm::length(s.half); }
-inline Solid3 smaller(Solid3 s, float by) { s.half -= by; return s; }
+inline float thinnest(const Solid3& s) {
+    if (!isHull(s)) return s.radius > 0.0f ? s.radius : std::min(s.half.x, std::min(s.half.y, s.half.z));
+    float least = std::numeric_limits<float>::infinity();
+    for (const std::array<int, 3>& f : s.hull.faces) {          // the closest side to the center
+        glm::vec3 a = s.hull.pts[f[0]], n = glm::cross(s.hull.pts[f[1]] - a, s.hull.pts[f[2]] - a);
+        if (glm::length(n) > 0.0f) least = std::min(least, glm::dot(a, glm::normalize(n)));
+    }
+    return std::max(least, 0.0f);
+}
+inline float widest(const Solid3& s) {
+    if (!isHull(s)) return s.radius > 0.0f ? s.half.y + s.radius : glm::length(s.half);
+    float most = 0.0f;
+    for (glm::vec3 p : s.hull.pts) most = std::max(most, glm::length(p));
+    return most;
+}
+inline Solid3 smaller(Solid3 s, float by) {
+    if (isHull(s)) { float thin = thinnest(s); for (glm::vec3& p : s.hull.pts) p *= 1.0f - by / thin; }
+    else if (s.radius > 0.0f) s.radius -= by;
+    else s.half -= by;
+    return s;
+}
 
 // When do two solids first touch, if they keep their speeds? See moving.h.
 inline std::optional<FirstTouch<glm::vec3>> firstTouch(const Solid3& a, const Solid3& b, float dt, float close = 1e-3f) {
-    return firstTouch(Box3{ a.x, a.half, a.q }, Motion<glm::vec3>{ a.v, a.w }, Box3{ b.x, b.half, b.q }, Motion<glm::vec3>{ b.v, b.w }, dt, close);
+    Motion<glm::vec3> ma{ a.v, a.w }, mb{ b.v, b.w };
+    return withShape(a, [&](const auto& sa) { return withShape(b, [&](const auto& sb) { return firstTouch(sa, ma, sb, mb, dt, close); }); });
 }
 
 // One point where two solids touch, and the pushes there.
+// Four points hold a solid as well as twelve do, and with fewer points the pushes settle much sooner. So this keeps four
+// that are far apart, and the deepest one if it is over 1 mm deeper than those.
+inline std::vector<Contact3> fewPoints(const std::vector<Contact3>& at, glm::vec3 n) {
+    if (at.size() <= 4) return at;
+    std::vector<Contact3> keep;
+    auto take = [&](auto score) {               // the point with the highest score
+        keep.push_back(*std::max_element(at.begin(), at.end(), [&](const Contact3& a, const Contact3& b) { return score(a) < score(b); }));
+    };
+    glm::vec3 along = glm::cross(std::abs(n.z) < 0.9f ? glm::vec3(0, 0, 1) : glm::vec3(1, 0, 0), n);
+    take([&](const Contact3& c) { return glm::dot(c.p, along); });
+    glm::vec3 first = keep[0].p;
+    take([&](const Contact3& c) { return glm::length(c.p - first); });
+    glm::vec3 across = glm::cross(keep[1].p - first, n);
+    take([&](const Contact3& c) { return glm::dot(c.p - first, across); });     // the farthest on each side of that line
+    take([&](const Contact3& c) { return -glm::dot(c.p - first, across); });
+    float deepest = 0.0f;
+    for (const Contact3& c : keep) deepest = std::max(deepest, c.depth + 0.001f);
+    for (const Contact3& c : at) if (c.depth > deepest) { take([](const Contact3& k) { return k.depth; }); break; }
+    return keep;
+}
+
 struct Touch3 {
     int a = 0, b = 0;                           // which solids. n points from a toward b
     glm::vec3 p{0.0f}, n{0.0f}, t{0.0f}, u{0.0f};   // t and u lie along the surface, square to each other
@@ -175,15 +267,16 @@ private:
     void findTouches(float dt) {
         std::vector<Touch3> last;
         last.swap(touches);
+        std::vector<int> uses(last.size(), 0);
+        std::vector<const Touch3*> was;                     // for each new point, the old one
         std::vector<Bounds3> around;
         for (const Solid3& s : solids) around.push_back(bounds(s));
         for (Pair pair : Tree<glm::vec3>(around).pairs()) {
             auto [i, j] = pair;
             if (!mayHit(i, j)) continue;
-            const Solid3 &a = solids[i], &b = solids[j];
-            std::optional<Contacts3> found = contacts(Box3{ a.x, a.half, a.q }, Box3{ b.x, b.half, b.q });
+            std::optional<Contacts3> found = contacts(solids[i], solids[j]);
             if (!found) continue;
-            for (const Contact3& point : found->at) {
+            for (const Contact3& point : fewPoints(found->at, found->hit.n)) {
                 Touch3 c;
                 c.a = i;
                 c.b = j;
@@ -194,18 +287,27 @@ private:
                 float closing = -glm::dot(parting(c), c.n);
                 c.want = share / dt * std::max(0.0f, c.depth - allowed);
                 if (closing > calm) c.want = std::max(c.want, restitution * closing);
+                // Which point was it a step ago? Start from that one's push. One can become two, and then they share its push.
+                const Touch3* same = nullptr;
                 float best = sameWithin;
                 for (const Touch3& q : detail::ofPair(last, pair)) {
                     float d = glm::length(q.p - c.p);
-                    if (d < best && glm::dot(q.n, c.n) > 0.9f) {
-                        best = d;
-                        c.jn = q.jn;
-                        glm::vec3 J = q.t * q.jt.x + q.u * q.jt.y;
-                        c.jt = { glm::dot(J, c.t), glm::dot(J, c.u) };
-                    }
+                    if (d < best && glm::dot(q.n, c.n) > 0.9f) { best = d; same = &q; }
                 }
+                if (same) {
+                    c.jn = same->jn;
+                    glm::vec3 J = same->t * same->jt.x + same->u * same->jt.y;
+                    c.jt = { glm::dot(J, c.t), glm::dot(J, c.u) };
+                    ++uses[std::size_t(same - last.data())];
+                }
+                was.push_back(same);
                 touches.push_back(c);
             }
+        }
+        for (std::size_t k = 0; k < touches.size(); ++k) if (was[k]) {
+            float part = 1.0f / float(uses[std::size_t(was[k] - last.data())]);
+            touches[k].jn *= part;
+            touches[k].jt *= part;
         }
     }
 
@@ -234,9 +336,10 @@ private:
                 if (j == i || !mayHit(i, j)) continue;
                 detail::Stretch<Touch3> already = detail::ofPair(touches, std::minmax(i, j));
                 for (const Touch3& c : already) {
-                    // One corner hit, and the rest is still on its way in, spinning. Its middle may only go a little closer.
+                    // One corner hit, and the rest is still on its way in, spinning. Its middle may only go a little closer,
+                    // and less so the deeper it is.
                     float in = glm::dot(solids[c.a].v - solids[c.b].v, c.n);
-                    float little = 0.5f * thinnest(solids[i]);
+                    float thin = thinnest(solids[i]), little = std::max(0.1f * thin, 0.5f * thin - c.depth);
                     if (in * dt > little) time[i] = std::min(time[i], little / (in + glm::length(solids[i].w) * widest(solids[i])));
                 }
                 if (!already.empty()) continue;
