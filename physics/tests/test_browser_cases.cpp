@@ -1,6 +1,7 @@
 // Runs the cases in tests/cases/, whose answers came from Game Physics Tutorial's own JavaScript.
 // So the browser scenes and this library are held to the same numbers.
 #include "atlas/physics/contacts2d.h"
+#include "atlas/physics/convex2d.h"
 #include "atlas/physics/friction2d.h"
 #include "atlas/physics/steps.h"
 #include "atlas/physics/world2d.h"
@@ -131,5 +132,23 @@ TEST_CASE(browser_stack_cases) {
         for (Solid& s : w.solids)
             for (float f : { s.x.x, s.x.y, s.v.x, s.v.y, s.w }) CHECK_NEAR(f, next(), 5e-3);
         CHECK(q == c.data() + c.size());
+    }
+}
+
+TEST_CASE(browser_convex_cases) {
+    auto rows = load("convex.txt");
+    CHECK(rows.size() == 200);
+    for (auto& c : rows) {
+        const float* q = c.data();
+        auto next = [&] { return *q++; };
+        Ellipse e[2];
+        Polygon p[2];
+        for (int i = 0; i < 2; ++i) {
+            for (float* f : { &e[i].c.x, &e[i].c.y, &e[i].half.x, &e[i].half.y, &e[i].angle }) *f = next();
+            p[i].pts.resize(std::size_t(next()));
+            for (vec2& v : p[i].pts) for (float* f : { &v.x, &v.y }) *f = next();
+        }
+        bool pa = !p[0].pts.empty(), pb = !p[1].pts.empty();
+        compare(pa ? pb ? overlapConvex(p[0], p[1]) : overlapConvex(p[0], e[1]) : pb ? overlapConvex(e[0], p[1]) : overlapConvex(e[0], e[1]), q);
     }
 }

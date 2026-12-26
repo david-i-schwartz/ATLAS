@@ -7,6 +7,7 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`steps.h`](include/atlas/physics/steps.h) | Five time steps: Euler, semi-implicit Euler, midpoint, Verlet, and RK4 |
 | [`shapes2d.h`](include/atlas/physics/shapes2d.h) | The shared 2-D shapes: `Circle`, `Box` (upright or turned), and convex `Polygon` |
 | [`overlap2d.h`](include/atlas/physics/overlap2d.h) | `overlap(a, b)`: do two shapes overlap, and which way out is shortest? It uses the separating axis test (the gap test) for boxes and polygons |
+| [`convex2d.h`](include/atlas/physics/convex2d.h) | `overlapConvex(a, b)`: the same question for any two convex shapes, curved ones too, with GJK and EPA. Your own shape needs only two short functions |
 | [`bounce2d.h`](include/atlas/physics/bounce2d.h) | Moves two bodies apart and makes them bounce, without spin |
 | [`contacts2d.h`](include/atlas/physics/contacts2d.h) | `contacts(a, b)`: the one or two points where two shapes touch, found by clipping |
 | [`body2d.h`](include/atlas/physics/body2d.h) | `Body`: a `Mover` that can also spin, and a push at any point of it |
@@ -78,9 +79,9 @@ If CMake can't find glm, add `-DATLAS_GLM_DIR=<folder that holds glm/glm.hpp>` t
 ## How it is checked
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
 
-GJK and EPA, and 3-D shapes. No example draws with these headers yet.
+3-D shapes. No example draws with these headers yet.
