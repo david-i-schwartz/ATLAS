@@ -28,6 +28,31 @@ jobs:
         run: cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DOF_ROOT="$env:OF_ROOT"
       - name: Build
         run: cmake --build build --config Release --parallel
-      - name: The apps are there
+      - name: Gather the apps, each with the files it needs
         shell: bash
-        run: ls -la core/demo/bin/*.exe lessons/concepts/*/bin/*.exe
+        run: |
+          for bin in core/demo/bin lessons/concepts/*/bin; do
+            app="apps/$(basename "$(dirname "$bin")")"
+            mkdir -p "$app" && cp -r "$bin"/. "$app"/
+            rm -f "$app"/*.pdb "$app"/*.lib "$app"/*.exp "$app"/*.ilk
+          done
+          find apps -type f | xargs ls -la
+      - name: No app is missing a file
+        # This machine has no graphics card, so an app may stop when it asks for a window. Windows gives a
+        # code of its own when a DLL is missing, and that is what this step looks for.
+        shell: pwsh
+        run: |
+          $missing = 0
+          foreach ($exe in Get-ChildItem apps -Recurse -Filter *.exe) {
+            $p = Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName -PassThru
+            $null = $p.Handle
+            Start-Sleep 5
+            if (-not $p.HasExited) { "$($exe.Name): still running after 5 s"; $p.Kill(); continue }
+            "$($exe.Name): stopped with code 0x{0:X8}" -f $p.ExitCode
+            if ($p.ExitCode -in -1073741515, -1073741511) { $missing++ }     # 0xC0000135, 0xC0000139
+          }
+          exit $missing
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-windows-apps
+          path: apps

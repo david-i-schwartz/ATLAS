@@ -23,12 +23,13 @@ ctest --test-dir build-check -R crate_stack --output-on-failure
 3. Read "on the ground". When the crates rest, it is their whole weight.
 4. Set friction to 0, and throw a ball at the pyramid.
 5. Lower "passes" to 1. Each pass corrects every push once, so a tall tower needs several.
-6. Press p to pause, and n to move one step at a time.
+6. Turn "throw" up to 100, and turn off "look ahead". A fast ball can now pass through a crate, because it is on one side in one step and past it in the next.
+7. Press p to pause, and n to move one step at a time.
 
 ## The code
 
 - `src/crates.h` has the crates and the ball, with no drawing.
 - `src/main.cpp` draws them.
-- `tests/test_crates.cpp` checks that the stacks stay up, that the ground carries their weight, and that a thrown ball knocks crates down.
+- `tests/test_crates.cpp` checks that the stacks stay up, that the ground carries their weight, that a thrown ball knocks crates down, and that a fast ball goes through a crate only without look ahead.
 
 The physics comes from the library in [`physics/`](../../../physics/). This is new code, not a port of an older example.

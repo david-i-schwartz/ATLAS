@@ -2,7 +2,7 @@
 
 One small API that every concept lesson draws through, so a lesson on collision or integration contains no graphics API code.
 
-**Status (2026-12-26): first version, built with real openFrameworks.** The demo and the three physics examples build and draw correctly on Linux, with openFrameworks from its master branch. @@WIN@@ Nobody has run them on a Windows PC yet. The signatures are a proposal until Dave has reviewed them.
+**Status (2026-12-26): first version, built with real openFrameworks.** The demo and the three physics examples build and draw correctly on Linux, with openFrameworks from its master branch. They also build on Windows with Visual Studio 2026 and the nightly package, on GitHub. Nobody has run them on a Windows PC yet. The signatures are a proposal until Dave has reviewed them.
 
 ## The idea
 
@@ -81,7 +81,7 @@ On Windows with Visual Studio 2026 (with "Desktop development with C++") and CMa
 
 With Visual Studio 2022, get the package whose name ends in `_vs_2022_64_release.zip`, and use `-G "Visual Studio 17 2022"`. That path has not been run.
 
-The workflow "Real openFrameworks" does steps 1 to 4 on GitHub's Windows machine. It opens no window, because that machine has no screen.
+The workflow "Real openFrameworks" does steps 1 to 4 on GitHub's Windows machine. Nobody sees the pictures there, because that machine has no graphics card. It keeps the finished programs as a download named `atlas-windows-apps`, at the bottom of the run's page.
 
 `build/` and `bin/` are ignored by git. Nothing inside the openFrameworks folder is edited by ATLAS; openFrameworks' own build may save its compiled library there.
 
