@@ -15,6 +15,7 @@
 #include "atlas/physics/convex2d.h"
 #include "atlas/physics/convex3d.h"
 #include "atlas/physics/friction2d.h"
+#include "atlas/physics/gravity.h"
 #include "atlas/physics/hull.h"
 #include "atlas/physics/joints2d.h"
 #include "atlas/physics/joints3d.h"
