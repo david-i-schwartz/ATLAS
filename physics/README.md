@@ -328,4 +328,4 @@ GitHub builds the library and runs every test after each change: on Linux with g
 
 ## Not here yet
 
-Cloth that hits itself, friction in joints, cylinders and ellipsoids in `World3`, and solids made of several shapes. A ball or a capsule rolls forever on a level floor, because nothing slows its roll. A `Linkage` can't have closed loops, such as a four-bar linkage, and it doesn't hit anything by itself; `World3` does both. The examples that draw don't use `pid.h`, `adaptive.h`, `gravity.h`, `bsp.h`, or `linkage.h` yet.
+Cloth that hits itself, friction in joints, cylinders and ellipsoids in `World3`, and solids made of several shapes. A ball or a capsule rolls forever on a level floor, because nothing slows its roll. A `Linkage` can't have closed loops, such as a four-bar linkage, and it doesn't hit anything by itself; `World3` does both. No example that draws uses `adaptive.h` yet.
