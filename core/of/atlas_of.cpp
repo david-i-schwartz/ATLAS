@@ -22,6 +22,13 @@ struct InputState {
 };
 InputState& input() { static InputState s; return s; }
 
+// Puts the drawing color back when it goes out of scope. openFrameworks' ofPopStyle() brings it back wrong
+// (usually black), and ofDrawBitmapStringHighlight uses it.
+struct KeepColor {
+    ofColor before = ofGetStyle().color;
+    ~KeepColor() { ofSetColor(before); }
+};
+
 int toAtlasKey(int ofKey) {
     switch (ofKey) {
         case OF_KEY_BACKSPACE: return KeyBackspace;
@@ -254,11 +261,14 @@ void Panel::draw() {
 }
 
 // ---- text -------------------------------------------------------------------
-void text(const std::string& s, float x, float y) { ofDrawBitmapStringHighlight(s, (int)x, (int)y); }
+void text(const std::string& s, float x, float y) {
+    KeepColor keep;
+    ofDrawBitmapStringHighlight(s, (int)x, (int)y);
+}
 void hud(const std::string& extra) {
     std::string s = "fps " + fmt(fps(), 1) + "   dt " + fmt(dt() * 1000, 1) + " ms";
     if (!extra.empty()) s += "\n" + extra;
-    ofDrawBitmapStringHighlight(s, 12, 20);
+    text(s, 12, 20);
 }
 
 } // namespace atlas

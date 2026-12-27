@@ -127,16 +127,22 @@ typedef ofColor_<float> ofFloatColor;
 // ---- drawing state and primitives ------------------------------------------------
 inline void ofBackground(int) {}
 inline void ofBackground(int, int, int, int = 255) {}
-inline void ofSetColor(int, int, int, int = 255) {}
-inline void ofSetColor(int) {}
-inline void ofSetColor(const ofColor&) {}
 struct ofStyle { ofColor color{ 255, 255, 255 }; };
-inline ofStyle ofGetStyle() { return {}; }
+namespace ofstub {
+inline ofStyle& style() { static ofStyle s; return s; }
+// openFrameworks has a bug: ofPopStyle(), and what uses it, leaves the drawing color black. The stub does the same,
+// so a test can tell whether our code puts the color back.
+inline void loseColor() { style().color = ofColor(0, 0, 0); }
+}
+inline void ofSetColor(int r, int g, int b, int a = 255) { ofstub::style().color = ofColor(r, g, b, a); }
+inline void ofSetColor(int gray) { ofSetColor(gray, gray, gray); }
+inline void ofSetColor(const ofColor& c) { ofstub::style().color = c; }
+inline ofStyle ofGetStyle() { return ofstub::style(); }
 inline void ofFill() {} inline void ofNoFill() {}
 inline void ofSetLineWidth(float) {}
 inline void ofSetCircleResolution(int) {}
 inline void ofSetRectMode(ofRectMode) {}
-inline void ofPushStyle() {} inline void ofPopStyle() {}
+inline void ofPushStyle() {} inline void ofPopStyle() { ofstub::loseColor(); }
 inline void ofEnableDepthTest() {} inline void ofDisableDepthTest() {}
 inline void ofEnableLighting() {} inline void ofDisableLighting() {}
 inline void ofEnableAlphaBlending() {} inline void ofDisableAlphaBlending() {}
@@ -156,8 +162,8 @@ inline void ofDrawSphere(const glm::vec3&, float) { ofstub::draw(); }
 inline void ofDrawAxis(float) { ofstub::draw(); }
 inline void ofDrawGrid(float = 10, size_t = 8, bool = false, bool = true, bool = true, bool = true) { ofstub::draw(); }
 inline void ofDrawBitmapString(const std::string&, float, float) { ofstub::draw(); }
-inline void ofDrawBitmapStringHighlight(const std::string&, int, int) { ofstub::draw(); }
-inline void ofDrawBitmapStringHighlight(const std::string&, float, float) { ofstub::draw(); }
+inline void ofDrawBitmapStringHighlight(const std::string&, int, int) { ofstub::draw(); ofstub::loseColor(); }
+inline void ofDrawBitmapStringHighlight(const std::string&, float, float) { ofstub::draw(); ofstub::loseColor(); }
 
 // ---- matrix stack (real math, so ofGetCurrentMatrix can be checked) ---------------
 inline void ofPushMatrix() { ofstub::st().stack.push_back(ofstub::top()); }
