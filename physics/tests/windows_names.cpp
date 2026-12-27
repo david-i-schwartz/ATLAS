@@ -8,6 +8,7 @@
 #include "atlas/physics/body3d.h"
 #include "atlas/physics/bounce2d.h"
 #include "atlas/physics/bounds.h"
+#include "atlas/physics/bsp.h"
 #include "atlas/physics/closest.h"
 #include "atlas/physics/contacts2d.h"
 #include "atlas/physics/contacts3d.h"
