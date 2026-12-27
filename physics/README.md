@@ -21,6 +21,7 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`bounds.h`](include/atlas/physics/bounds.h) | `bounds(shape)`: an upright box around a shape |
 | [`pairs.h`](include/atlas/physics/pairs.h) | Which pairs are close enough to test: every pair, a grid, a quadtree or octree, or sort and sweep. They all give the same list |
 | [`trees.h`](include/atlas/physics/trees.h) | `Tree`, a bounding volume hierarchy (BVH), finds what a ray hits first and what is in an area. `KdTree` finds the closest points |
+| [`bsp.h`](include/atlas/physics/bsp.h) | `Bsp`: a level cut in two along its walls, again and again. It finds what is solid, what a ray hits first, and an order for drawing from back to front |
 | [`closest.h`](include/atlas/physics/closest.h) | `closest(a, b)`: the closest point of a shape, or the closest pair of points on two shapes |
 | [`rays.h`](include/atlas/physics/rays.h) | `cast(ray, shape)`: what a ray hits, how far away, and which way the surface faces |
 | [`overlap3d.h`](include/atlas/physics/overlap3d.h) | `overlap` for spheres and capsules, against each other, triangles, and 3-D boxes |
@@ -196,6 +197,7 @@ if (auto found = tree.cast(down, [&](int i, const Ray<glm::vec3>& ray) { return 
 | Which pairs may touch, when most of them move | `sweepPairs`, `gridPairs` (2-D), `quadtreePairs`, or `octreePairs` |
 | What a ray hits, or what is in an area | `Tree`. Call `refit` when things have moved a little |
 | The closest points, such as the nearest pickup | `KdTree` |
+| What is solid in a level that never moves, and what a ray hits there | `Bsp` |
 | Pairs among fewer than about 50 things | `everyPair` |
 
 Any convex shape can be tested against any other. Here a thrown, spinning rock meets a post:
@@ -262,6 +264,18 @@ sky.add({10, 0, 0}, {0, 0, 10}, 1);                                         // s
 for (int i = 0; i < 600; ++i) sky.step(1.0f / 60);
 ```
 
+A `Bsp` cuts a level along its walls. It knows what is solid, so nothing slips through where two walls meet:
+
+```cpp
+#include "atlas/physics/bsp.h"
+using namespace atlas::physics;
+
+Polygon outline{ { {0, 0}, {8, 0}, {8, 3}, {4, 3}, {4, 6}, {0, 6} } };      // it may have dents
+Bsp<glm::vec2> house(walls(outline));
+bool stuck = house.inside({1, 5});                                          // true
+bool seen = house.sees({5, 5}, {9, 5});                                     // true: nothing solid between them
+```
+
 ## Build and test
 
 It needs CMake 3.22 and glm (`apt install libglm-dev` on Ubuntu). It does not need openFrameworks.
@@ -288,7 +302,7 @@ If your own project includes `<windows.h>`, define `NOMINMAX` before it. Otherwi
 GitHub builds the library and runs every test after each change: on Linux with g++ and clang++, and on Windows with Visual Studio 2022 and 2026, in Debug and Release.
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. The closest points of two convex shapes are proven by a plane that fits between them, and a hull by finding that it is closed and that no point sticks out. The touches in a big pile are compared with testing every pair, and thousands of bullets at up to 2,000 m/s must stay on their side of a thin wall. `firstTouch` is compared with small steps, and with the exact sweep of two upright boxes. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps. PID control is compared with its exact answers, and adaptive steps must close a long, thin orbit. Gravity with the tree is compared with adding up every pull, and three bodies must dance a known figure eight.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. The closest points of two convex shapes are proven by a plane that fits between them, and a hull by finding that it is closed and that no point sticks out. The touches in a big pile are compared with testing every pair, and thousands of bullets at up to 2,000 m/s must stay on their side of a thin wall. `firstTouch` is compared with small steps, and with the exact sweep of two upright boxes. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps. PID control is compared with its exact answers, and adaptive steps must close a long, thin orbit. Gravity with the tree is compared with adding up every pull, and three bodies must dance a known figure eight. A BSP tree is compared with asking every wall.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
