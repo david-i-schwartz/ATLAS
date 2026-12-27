@@ -290,7 +290,7 @@ upper.invMoments = 1.0f / boxMoments(2, { 0.05f, 0.5f, 0.05f });
 Linkage arm;
 int shoulder = arm.addHinge(-1, upper, { 0, 0, 0 }, { 0, 0, 1 });  // -1 is the world
 arm.links[shoulder].most = 2.0f;                                // radians
-Pid<float> motor = springDamperAndSum<float>(8, 6);
+Pid<float> motor = springDamperAndSum<float>(0.7f, 6);           // the moment about the shoulder, and how fast
 // every step:
 Link& joint = arm.links[shoulder];
 joint.push = motor.push(1.5f - joint.angle, joint.speed, dt);
