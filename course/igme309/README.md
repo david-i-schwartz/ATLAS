@@ -6,7 +6,7 @@ Status: all 31 examples build with real openFrameworks 0.12.1, on Linux and on W
 
 What the first real build found, and what changed:
 
-- Example 27 did not compile (`ofBuffer` has no constructor from a string), and the stub allowed it. The unit tests crashed: `ofRandom` and `ofCamera` need openFrameworks to be set up first.
+- Example 27 did not compile (`ofBuffer` has no constructor from a string), and the stub allowed it. The unit tests crashed: `ofRandom` and `ofCamera` need openFrameworks to be set up first. On Windows they did not build either: `far` is a macro there, and the Project Generator expects every project to have a `src/ofApp.cpp`.
 - `ofPopStyle()` in 0.12.1 brings the drawing color back wrong (usually black), and `ofDrawBitmapStringHighlight` uses it, so whatever was drawn after a label could turn black. `igme::text` puts the color back. If you call `ofPopStyle()` yourself, set the color again after it.
 - In 16, 18, and 24 the settings panel was under the text. In 17 the labels never showed. In 20 the chain hung below the window. In 28 the shape left the window at `n` = 2.
 - In 08, 10, 12, 17, 24, and 27 the camera started level with the ground, so the grid was one line. It now starts above it.
@@ -14,7 +14,7 @@ What the first real build found, and what changed:
 - In 03 and 22 the big circles had visible corners. In 21, 22, and 26 some text ran past the edge of the window.
 
 ## Setup
-1. Install openFrameworks 0.12.1 for Visual Studio (`of_v0.12.1_vs_release`) and Visual Studio 2022 with the Desktop C++ workload.
+1. Install openFrameworks 0.12.1 for Visual Studio (`of_v0.12.1_vs_release`) and Visual Studio 2022 with the Desktop C++ workload. Visual Studio 2026 works too: the projects ask for 2022's compiler (v143), so right-click the solution, choose **Retarget solution**, and pick v145.
 2. Copy this folder to `of_v0.12.1_vs_release/apps/igme309/` (the example folders must sit two levels below the OF root).
 3. The `igme/*.h` headers are copied into every example's `src/` by `tools/sync_igme.sh` (run it after editing a header); each project only compiles its own `src/`.
 4. Open the Project Generator, choose **Import**, pick an example folder, click **Update**, then **Open in IDE**. Examples with an `addons.make` file (16, 18, 24, 26) pick up `ofxGui` automatically.

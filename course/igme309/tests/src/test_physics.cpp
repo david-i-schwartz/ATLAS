@@ -70,11 +70,11 @@ TEST_CASE(sat_agrees_with_the_geometric_reference) {
     }
 }
 TEST_CASE(sat_ignores_a_corner_listed_twice) {
-    igme::Poly A = igme::makeBox({ 0, 0 }, { 10, 10 }, 0), B = igme::makeBox({ 15, 0 }, { 10, 10 }, 0), far = igme::makeBox({ 25, 0 }, { 10, 10 }, 0);
+    igme::Poly A = igme::makeBox({ 0, 0 }, { 10, 10 }, 0), B = igme::makeBox({ 15, 0 }, { 10, 10 }, 0), apart = igme::makeBox({ 25, 0 }, { 10, 10 }, 0);
     for (int i = 0; i < 4; i++) {
         igme::Poly A2 = A; A2.pts.insert(A2.pts.begin() + i, A2.pts[i]);
         glm::vec2 mtv(0);
-        CHECK(igme::satOverlap(A2, B, mtv)); CHECK(igme::nearly(mtv, { 5, 0 })); CHECK(!igme::satOverlap(A2, far, mtv));
+        CHECK(igme::satOverlap(A2, B, mtv)); CHECK(igme::nearly(mtv, { 5, 0 })); CHECK(!igme::satOverlap(A2, apart, mtv));
     }
 }
 TEST_CASE(primitive_tests) {
