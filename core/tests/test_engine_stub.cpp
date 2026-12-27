@@ -27,6 +27,7 @@ struct Seen {
     float gravityAfterAssign = 0; bool clicked = false; int steps = 0; bool flag = false;
     float dtValue = 0, nowAtEnd = 0, widthValue = 0, heightValue = 0;
     atlas::Color red;
+    bool textKeepsColor = false, hudKeepsColor = false;
 };
 Seen seen;
 
@@ -86,7 +87,14 @@ public:
             atlas::scale(glm::vec2(1, 1)); atlas::mult(glm::mat4(1.0f));
         }
         seen.stackDepthAfterPush = ofstub::st().stack.size() - depth;
-        atlas::text("t", 1, 2); atlas::hud("x");
+        auto keepsColor = [](auto draw) {
+            atlas::color(10, 200, 30, 90);
+            draw();
+            ofColor c = ofGetStyle().color;
+            return c.r == 10 && c.g == 200 && c.b == 30 && c.a == 90;
+        };
+        seen.textKeepsColor = keepsColor([] { atlas::text("t", 1, 2); });
+        seen.hudKeepsColor = keepsColor([] { atlas::hud("x"); });
         panel.draw();
         seen.drawCallsInFrame = ofstub::st().drawCalls - before;
 
@@ -123,6 +131,10 @@ TEST_CASE(app_runs_setup_once_and_the_requested_frames) {
 TEST_CASE(every_shape_text_and_panel_call_reaches_the_engine) {
     // 5 shapes in 2D, 6 in 3D, text, hud and the panel: 14 draw calls per frame.
     CHECK(seen.drawCallsInFrame == 14);
+}
+TEST_CASE(text_and_hud_keep_the_drawing_color) {
+    CHECK(seen.textKeepsColor);
+    CHECK(seen.hudKeepsColor);
 }
 TEST_CASE(push_restores_the_transform) {
     CHECK(seen.stackDepthInsidePush == 1);

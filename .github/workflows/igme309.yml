@@ -18,7 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Sync igme headers into every example
-        run: bash tools/sync_igme.sh
+        run: |
+          bash tools/sync_igme.sh
+          git diff --exit-code -- .     # stops here if someone changed igme/ and didn't commit the copies
       - name: Stub build and headless fuzz, every example
         run: bash tools/check_stub.sh
       - name: Unit tests

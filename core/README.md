@@ -2,7 +2,7 @@
 
 One small API that every concept lesson draws through, so a lesson on collision or integration contains no graphics API code.
 
-**Status (2026-12-26): first version, built with real openFrameworks.** The demo and the physics examples build and draw correctly on Linux, with openFrameworks from its master branch. They also build on Windows with Visual Studio 2026 and the nightly package, on GitHub. Dave ran the first three examples on Windows (2026-12-27). The signatures are a proposal until Dave has reviewed them.
+**Status (2026-12-26): first version, built with real openFrameworks.** The demo and the physics examples build and draw correctly on Linux, with openFrameworks from its master branch. They also build on Windows with Visual Studio 2026 and the nightly package, on GitHub. Dave ran all seven examples on Windows (2026-12-27). The signatures are a proposal until Dave has reviewed them.
 
 ## The idea
 
@@ -27,7 +27,7 @@ A lesson written against the core runs on either engine without changes.
 | `src/fmt.cpp` | Numbers as strings. Shared by both engines. |
 | `of/atlas_of.cpp` | The openFrameworks engine: each call forwarded to the openFrameworks call that does it. The only file that includes openFrameworks. |
 | `demo/` | One app that uses every group of calls. Build this first against a new openFrameworks package. |
-| `tests/` | `test_node.cpp` (scene node math and formatting, 8 cases) and `test_engine_stub.cpp` (the engine run headless on the stub, 11 cases). |
+| `tests/` | `test_node.cpp` (scene node math and formatting, 8 cases) and `test_engine_stub.cpp` (the engine run headless on the stub, 12 cases). |
 | `API-DRAFT.md` | How the scope was chosen, from what the IGME 309 examples use. |
 
 ## The calls
@@ -62,6 +62,8 @@ class Bounce : public atlas::App {
 
 int main(int argc, char** argv) { return atlas::run<Bounce>({}, argc, argv); }
 ```
+
+`text` and `hud` leave the drawing color as it was. openFrameworks' `ofPopStyle()` brings the color back wrong (usually black), and the openFrameworks call that draws the text uses it, so the core saves the color and sets it again.
 
 ## Building
 
