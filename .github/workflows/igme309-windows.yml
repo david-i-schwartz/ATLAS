@@ -63,7 +63,10 @@ jobs:
         run: |
           mkdir -p igme309/data
           echo 'Example 27 saves matrix_check.m here, and openFrameworks reads settings from here.' > igme309/data/about.txt
-          for bin in of_v0.12.1_vs_release/apps/igme309/{[0-9]*,a1_*}/bin; do cp -r "$bin"/*.exe "$bin"/*.dll igme309/; done
+          for bin in of_v0.12.1_vs_release/apps/igme309/{[0-9]*,a1_*}/bin; do
+            cp "$bin"/*.exe igme309/
+            if compgen -G "$bin/*.dll" > /dev/null; then cp "$bin"/*.dll igme309/; fi     # 0.12.1 needs none so far
+          done
           ls -la igme309; test "$(ls igme309/*.exe | wc -l)" = 31
       - name: No program is missing a file
         # This machine has no graphics card, so a program may stop when it asks for a window. Windows gives a
