@@ -20,6 +20,7 @@
 #include "atlas/physics/hull.h"
 #include "atlas/physics/joints2d.h"
 #include "atlas/physics/joints3d.h"
+#include "atlas/physics/linkage.h"
 #include "atlas/physics/moving.h"
 #include "atlas/physics/overlap2d.h"
 #include "atlas/physics/overlap3d.h"

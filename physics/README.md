@@ -22,6 +22,7 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`pairs.h`](include/atlas/physics/pairs.h) | Which pairs are close enough to test: every pair, a grid, a quadtree or octree, or sort and sweep. They all give the same list |
 | [`trees.h`](include/atlas/physics/trees.h) | `Tree`, a bounding volume hierarchy (BVH), finds what a ray hits first and what is in an area. `KdTree` finds the closest points |
 | [`bsp.h`](include/atlas/physics/bsp.h) | `Bsp`: a level cut in two along its walls, again and again. It finds what is solid, what a ray hits first, and an order for drawing from back to front |
+| [`linkage.h`](include/atlas/physics/linkage.h) | `Linkage`: arms, cranes, and chains whose joints can't come apart, with hinges, slides, ball joints, motors, and limits |
 | [`closest.h`](include/atlas/physics/closest.h) | `closest(a, b)`: the closest point of a shape, or the closest pair of points on two shapes |
 | [`rays.h`](include/atlas/physics/rays.h) | `cast(ray, shape)`: what a ray hits, how far away, and which way the surface faces |
 | [`overlap3d.h`](include/atlas/physics/overlap3d.h) | `overlap` for spheres and capsules, against each other, triangles, and 3-D boxes |
@@ -276,6 +277,26 @@ bool stuck = house.inside({1, 5});                                          // t
 bool seen = house.sees({5, 5}, {9, 5});                                     // true: nothing solid between them
 ```
 
+A `Linkage` stores the angles of the joints instead of the places of the solids, so its joints can't come apart. Here a motor holds an arm up:
+
+```cpp
+#include "atlas/physics/linkage.h"
+#include "atlas/physics/pid.h"
+
+Body3 upper;                                                    // hangs from the origin, 1 m long
+upper.x = { 0, -0.5f, 0 };
+upper.invMass = 1 / 2.0f;
+upper.invMoments = 1.0f / boxMoments(2, { 0.05f, 0.5f, 0.05f });
+Linkage arm;
+int shoulder = arm.addHinge(-1, upper, { 0, 0, 0 }, { 0, 0, 1 });  // -1 is the world
+arm.links[shoulder].most = 2.0f;                                // radians
+Pid<float> motor = springDamperAndSum<float>(0.7f, 6);           // the moment about the shoulder, and how fast
+// every step:
+Link& joint = arm.links[shoulder];
+joint.push = motor.push(1.5f - joint.angle, joint.speed, dt);
+arm.step(dt);                                                   // now read joint.body to draw it
+```
+
 ## Build and test
 
 It needs CMake 3.22 and glm (`apt install libglm-dev` on Ubuntu). It does not need openFrameworks.
@@ -302,9 +323,9 @@ If your own project includes `<windows.h>`, define `NOMINMAX` before it. Otherwi
 GitHub builds the library and runs every test after each change: on Linux with g++ and clang++, and on Windows with Visual Studio 2022 and 2026, in Debug and Release.
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. The closest points of two convex shapes are proven by a plane that fits between them, and a hull by finding that it is closed and that no point sticks out. The touches in a big pile are compared with testing every pair, and thousands of bullets at up to 2,000 m/s must stay on their side of a thin wall. `firstTouch` is compared with small steps, and with the exact sweep of two upright boxes. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps. PID control is compared with its exact answers, and adaptive steps must close a long, thin orbit. Gravity with the tree is compared with adding up every pull, and three bodies must dance a known figure eight. A BSP tree is compared with asking every wall.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. The closest points of two convex shapes are proven by a plane that fits between them, and a hull by finding that it is closed and that no point sticks out. The touches in a big pile are compared with testing every pair, and thousands of bullets at up to 2,000 m/s must stay on their side of a thin wall. `firstTouch` is compared with small steps, and with the exact sweep of two upright boxes. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps. PID control is compared with its exact answers, and adaptive steps must close a long, thin orbit. Gravity with the tree is compared with adding up every pull, and three bodies must dance a known figure eight. A BSP tree is compared with asking every wall. Linkages are compared with the double pendulum's equations, with `World3`, and with the principle of virtual work for random trees of joints.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
 
-Cloth that hits itself, friction in joints, cylinders and ellipsoids in `World3`, and solids made of several shapes. A ball or a capsule rolls forever on a level floor, because nothing slows its roll. No example draws with these headers yet.
+Cloth that hits itself, friction in joints, cylinders and ellipsoids in `World3`, and solids made of several shapes. A ball or a capsule rolls forever on a level floor, because nothing slows its roll. A `Linkage` can't have closed loops, such as a four-bar linkage, and it doesn't hit anything by itself; `World3` does both. The examples that draw don't use `pid.h`, `adaptive.h`, `gravity.h`, `bsp.h`, or `linkage.h` yet.
