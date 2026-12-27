@@ -12,6 +12,7 @@ void ofApp::setup() {
         { "overshoot",  [](float t) { const float c = 1.70158f; return 1 + (c + 1) * powf(t - 1, 3) + c * powf(t - 1, 2); } },
     };
     gui.setup("tween");
+    gui.setPosition(800, 20);              // away from the text in the top-left corner
     gui.add(duration.set("duration (s)", 1.5f, 0.1f, 5.f));
     gui.add(ease.set("ease index", 0, 0, (int)eases.size() - 1));
     gui.add(go.setup("go"));

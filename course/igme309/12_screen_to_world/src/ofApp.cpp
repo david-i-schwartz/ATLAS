@@ -5,6 +5,7 @@ void ofApp::setup() {
     ofSetWindowTitle("12 screen_to_world");
     igme::background(30);
     cam.setDistance(600);
+    cam.orbitDeg(0, -25, 600);          // start 25 degrees above the ground, so the grid is not seen edge-on
     for (int i = 0; i < 40; i++) pts.push_back({ ofRandom(-150, 150), ofRandom(-150, 150), ofRandom(-150, 150) });
 }
 

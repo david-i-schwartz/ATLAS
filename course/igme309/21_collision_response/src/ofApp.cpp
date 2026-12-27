@@ -63,7 +63,7 @@ void ofApp::draw() {
     igme::hud("e: restitution " + igme::fmt(restitution, 2) + "   space: pause   r: reset   collisions " + ofToString(collisions)
               + "\ntotal momentum " + igme::fmt(P) + "   |P| " + igme::fmt(glm::length(P), 0) + "   kinetic energy " + igme::fmt(kinetic(), 0)
               + "\nlast ball-ball hit: |P| before " + igme::fmt(glm::length(pBefore), 0) + "   after " + igme::fmt(glm::length(pAfter), 0)
-              + "   (equal: momentum is conserved whatever e is; energy is only conserved at e = 1)");
+              + "\n(equal: momentum is conserved whatever e is; energy is only conserved at e = 1)");
 }
 
 void ofApp::keyPressed(int key) {

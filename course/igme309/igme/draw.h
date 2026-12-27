@@ -60,11 +60,17 @@ inline void scale(glm::vec2 s)                   { ofScale(s.x, s.y, 1); }
 inline void mult(const glm::mat4& m)             { ofMultMatrix(m); }
 
 // ---- text -----------------------------------------------------------------
-inline void text(const std::string& s, float x, float y) { ofDrawBitmapStringHighlight(s, x, y); }
-inline void hud(const std::string& extra = "") {
+// In openFrameworks 0.12.1, ofPopStyle() brings the drawing color back wrong (usually black), and
+// ofDrawBitmapStringHighlight uses it, so save the color here and set it again.
+inline void text(const std::string& s, float x, float y) {
+    ofColor before = ofGetStyle().color;
+    ofDrawBitmapStringHighlight(s, x, y);
+    ofSetColor(before);
+}
+inline void hud(const std::string& extra = "", float y = 20) {     // y: where its first line goes
     std::string s = "fps " + ofToString(ofGetFrameRate(), 1) + "   dt " + ofToString(dt() * 1000, 1) + " ms";
     if (!extra.empty()) s += "\n" + extra;
-    ofDrawBitmapStringHighlight(s, 12, 20);
+    text(s, 12, y);
 }
 
 // ---- numbers as strings, for the HUD -------------------------------------

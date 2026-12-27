@@ -64,9 +64,10 @@ void ofApp::drawGame() {
 void ofApp::drawCredits() {
     igme::color(255, 220, 60); drawText("Credits", 120, 180, true);
     igme::color(200);
-    drawText("Code: you.   Framework: openFrameworks 0.12.1 (MIT).   Font: system sans-serif.", 120, 240);
-    drawText("Cite every source you used, here and in the file headers.", 120, 270);
-    drawText("Any key: back", 120, 330);
+    drawText("Code: you.   Framework: openFrameworks 0.12.1 (MIT).", 120, 240);
+    drawText("Font: system sans-serif.", 120, 270);
+    drawText("Cite every source you used, here and in the file headers.", 120, 300);
+    drawText("Any key: back", 120, 360);
 }
 
 void ofApp::draw() {

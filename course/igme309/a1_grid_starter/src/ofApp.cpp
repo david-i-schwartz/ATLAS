@@ -29,7 +29,7 @@ void ofApp::draw() {
     if (search.current >= 0) { igme::color(255); igme::fill(false); igme::rect((search.current % cols) * cs + 2, (search.current / cols) * cs + 2, cs - 4, cs - 4); igme::fill(true); }
     igme::hud(std::string("space: one expansion   a: run to the end   h: heuristic ") + (search.useHeuristic ? "ON (A*)" : "OFF (Dijkstra)") + "   r: reset   click/drag: walls"
               + "\nexpansions " + ofToString(search.expansions) + "   open " + ofToString(search.openList.size()) + "   "
-              + (search.done ? (search.found ? "path length " + ofToString(search.path.size() - 1) : "no path") : "searching"));
+              + (search.done ? (search.found ? "path length " + ofToString(search.path.size() - 1) : "no path") : "searching"), 735);      // below the grid, so it does not cover the start
 }
 
 void ofApp::keyPressed(int key) {

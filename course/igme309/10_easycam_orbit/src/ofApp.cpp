@@ -5,6 +5,7 @@ void ofApp::setup() {
     ofSetWindowTitle("10 easycam_orbit");
     igme::background(30);
     cam.setDistance(500);              // orbit radius about the target (the origin by default)
+    cam.orbitDeg(0, -25, 500);          // start 25 degrees above the ground, so the grid is not seen edge-on
 }
 
 void ofApp::update() {
@@ -31,7 +32,7 @@ void ofApp::draw() {
     igme::sphere(glm::vec3(0, 40, 0), 30);
     cam.end();
     ofDisableDepthTest();
-    igme::hud(std::string("f: ") + (fly ? "FLY mode: WASD/QE move, drag looks around" : "ORBIT mode: drag orbits, scroll zooms, right-drag pans")
+    igme::hud(std::string("f: ") + (fly ? "FLY mode: WASD/QE move, drag looks around" : "ORBIT mode: drag orbits, scroll or right-drag zooms, middle-drag pans")
               + "\ncamera position " + igme::fmt(cam.getPosition()) + "   distance to target " + igme::fmt(cam.getDistance(), 0));
 }
 
@@ -45,9 +46,11 @@ void ofApp::keyPressed(int key) {
 
 void ofApp::keyReleased(int key) { keys.erase(key); }
 
+void ofApp::mousePressed(int x, int y, int button) { lastMouse = glm::vec2(x, y); }   // so a new drag does not start with a jump
+
 void ofApp::mouseDragged(int x, int y, int button) {
     glm::vec2 m(x, y);
-    if (fly && ofGetFrameNum() > 1) {
+    if (fly) {
         glm::vec2 d = m - lastMouse;
         cam.panDeg(-d.x * 0.3f);          // yaw: rotate about the camera's own y
         cam.tiltDeg(-d.y * 0.3f);         // pitch: about its x

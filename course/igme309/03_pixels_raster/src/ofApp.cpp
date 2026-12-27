@@ -4,6 +4,7 @@
 void ofApp::setup() {
     ofSetWindowTitle("03 pixels_raster");
     igme::background(30);
+    ofSetCircleResolution(100);           // openFrameworks draws a circle as a polygon; its default, 20 sides, shows at this size
     rebuild();
 }
 

@@ -5,6 +5,7 @@ void ofApp::setup() {
     ofSetWindowTitle("08 node_hierarchy");
     igme::background(30);
     cam.setDistance(520);
+    cam.orbitDeg(0, -25, 520);          // start 25 degrees above the ground, so the grid is not seen edge-on
     planet.setParent(sun);                 // planet's position is now measured in the SUN's frame
     planet.setPosition(160, 0, 0);
     moon.setParent(planet);                // and the moon's in the PLANET's frame

@@ -76,7 +76,7 @@ inline void ofSetEscapeQuitsApp(bool) {}
 inline void ofSetClipboardString(const std::string& s) { ofstub::st().clipboard = s; }
 inline std::string ofGetClipboardString() { return ofstub::st().clipboard; }
 inline void ofSaveScreen(const std::string& f) { ofstub::st().savedScreens.push_back(f); }
-struct ofBuffer { std::string data; ofBuffer() {} ofBuffer(const std::string& s) : data(s) {} ofBuffer(const char* d, size_t n) : data(d, n) {} std::string getText() const { return data; } };
+struct ofBuffer { std::string data; ofBuffer() {} ofBuffer(const char* d, size_t n) : data(d, n) {} void set(const std::string& s) { data = s; } std::string getText() const { return data; } };
 inline bool ofBufferToFile(const std::string& path, const ofBuffer& b, bool = false) { ofstub::st().savedFiles.push_back(path); FILE* f = fopen(("/tmp/" + std::string("ofstub_") + path.substr(path.find_last_of('/') + 1)).c_str(), "wb"); if (f) { fwrite(b.data.data(), 1, b.data.size(), f); fclose(f); } return true; }
 inline void ofLogNotice(const std::string& m) { std::printf("[notice] %s\n", m.c_str()); }
 inline void ofLogWarning(const std::string& m) { std::printf("[warning] %s\n", m.c_str()); }
@@ -130,6 +130,8 @@ inline void ofBackground(int, int, int, int = 255) {}
 inline void ofSetColor(int, int, int, int = 255) {}
 inline void ofSetColor(int) {}
 inline void ofSetColor(const ofColor&) {}
+struct ofStyle { ofColor color{ 255, 255, 255 }; };
+inline ofStyle ofGetStyle() { return {}; }
 inline void ofFill() {} inline void ofNoFill() {}
 inline void ofSetLineWidth(float) {}
 inline void ofSetCircleResolution(int) {}
@@ -288,6 +290,7 @@ public:
         glm::mat4 m(1); m[0] = glm::vec4(s, 0); m[1] = glm::vec4(u, 0); m[2] = glm::vec4(-f, 0);   // camera looks down its -z
         orient = glm::quat_cast(m);
     }
+    void orbitDeg(float lon, float lat, float r, const glm::vec3& c = glm::vec3(0)) { orient = glm::angleAxis(glm::radians(lon), glm::vec3(0, 1, 0)) * glm::angleAxis(glm::radians(lat), glm::vec3(1, 0, 0)); pos = c + orient * glm::vec3(0, 0, r); }
     void setParent(ofNode& p, bool = false) { parent = &p; }
     ofNode* getParent() const { return parent; }
     glm::mat4 getLocalTransformMatrix() const { return glm::translate(glm::mat4(1), pos) * glm::mat4_cast(orient) * glm::scale(glm::mat4(1), scl); }
@@ -307,13 +310,16 @@ public:
     void setAspectRatio(float a) { aspect = a; forceAspect = true; }
     float getAspect() const { return forceAspect ? aspect : (float)ofGetWidth() / ofGetHeight(); }
     void begin() { ofPushMatrix(); ofstub::st().view = getModelViewMatrix(); ofstub::top() = glm::mat4(1); }
+    void begin(const ofRectangle&) { begin(); }
     void end() { ofPopMatrix(); ofstub::st().view = glm::mat4(1); }
     glm::mat4 getModelViewMatrix() const { return glm::inverse(getGlobalTransformMatrix()); }
     glm::mat4 getProjectionMatrix() const { return glm::perspective(glm::radians(fov), getAspect(), nearClip, farClip); }
+    glm::vec3 worldToScreen(const glm::vec3& p, const ofRectangle&) const { return worldToScreen(p); }     // the examples only pass the whole window
     glm::vec3 worldToScreen(const glm::vec3& w) const {
         glm::vec4 c = getProjectionMatrix() * getModelViewMatrix() * glm::vec4(w, 1); glm::vec3 n = glm::vec3(c) / c.w;
         return { (n.x + 1) / 2 * ofGetWidth(), (1 - (n.y + 1) / 2) * ofGetHeight(), (n.z + 1) / 2 };
     }
+    glm::vec3 screenToWorld(const glm::vec3& p, const ofRectangle&) const { return screenToWorld(p); }     // the examples only pass the whole window
     glm::vec3 screenToWorld(const glm::vec3& s) const {
         glm::vec4 n(s.x / ofGetWidth() * 2 - 1, 1 - s.y / ofGetHeight() * 2, s.z * 2 - 1, 1);
         glm::vec4 w = glm::inverse(getProjectionMatrix() * getModelViewMatrix()) * n; return glm::vec3(w) / w.w;
@@ -365,6 +371,7 @@ public:
 struct ofAppBaseWindow { virtual ~ofAppBaseWindow() {} };
 struct ofGLWindowSettings { int w = 1024, h = 768; ofWindowMode windowMode = OF_WINDOW; void setSize(int w_, int h_) { w = w_; h = h_; } void setGLVersion(int, int) {} };
 inline std::shared_ptr<ofAppBaseWindow> ofCreateWindow(const ofGLWindowSettings& s) { ofstub::st().width = s.w; ofstub::st().height = s.h; return std::make_shared<ofAppBaseWindow>(); }
+inline void ofSetupOpenGL(std::shared_ptr<ofAppBaseWindow>, int w, int h, ofWindowMode) { ofstub::st().width = w; ofstub::st().height = h; }
 namespace ofstub { inline std::shared_ptr<ofBaseApp>& app() { static std::shared_ptr<ofBaseApp> a; return a; } }
 inline void ofRunApp(const std::shared_ptr<ofAppBaseWindow>&, std::shared_ptr<ofBaseApp> app) { ofstub::app() = app; }
 inline void ofRunApp(std::shared_ptr<ofBaseApp> app) { ofstub::app() = app; }

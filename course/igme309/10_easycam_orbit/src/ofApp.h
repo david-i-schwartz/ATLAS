@@ -10,6 +10,7 @@ public:
     void draw() override;
     void keyPressed(int key) override;
     void keyReleased(int key) override;
+    void mousePressed(int x, int y, int button) override;
     void mouseDragged(int x, int y, int button) override;
 
     ofEasyCam cam;

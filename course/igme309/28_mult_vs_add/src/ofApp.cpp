@@ -16,7 +16,7 @@ void ofApp::drawMat3(const glm::mat3& m, const std::string& title, float x, floa
 }
 
 void ofApp::draw() {
-    glm::vec2 origin = igme::center() + glm::vec2(-200, 150);
+    glm::vec2 origin = igme::center() + glm::vec2(-400, -170);      // y grows downward, so leave the room below
     // VECTOR FORM: multiply by s, rotate with sin/cos, ADD t. Applied `times` times.
     std::vector<glm::vec2> byVectors = shape;
     for (int k = 0; k < times; k++) for (auto& q : byVectors) q = swapOrder ? igme::rotate2(q * s + t, deg) : igme::trsVector(q, t, deg, s);
@@ -32,7 +32,7 @@ void ofApp::draw() {
 
     // pictures: everything drawn relative to `origin`
     { igme::Push push; igme::translate(origin);
-      igme::color(70); igme::line(glm::vec2(-250, 0), glm::vec2(500, 0)); igme::line(glm::vec2(0, -400), glm::vec2(0, 150));
+      igme::color(70); igme::line(glm::vec2(-80, 0), glm::vec2(500, 0)); igme::line(glm::vec2(0, -100), glm::vec2(0, 500));
       drawShape(shape, ofColor(90), false);
       drawShape(byVectors, ofColor(255, 200, 0), false);        // vector form, filled
       drawShape(byMatrix, ofColor(0, 255, 255), true);          // matrix form, outline: sits exactly on top
@@ -43,7 +43,7 @@ void ofApp::draw() {
     drawMat3(Mn, "M^" + ofToString(times) + "  (multiply " + ofToString(times) + " times)", 640, 200);
     drawMat3(rebuilt, "rebuilt from decompose(M^n)", 640, 290);
     glm::mat3 wrong = igme::T2(t) + igme::T2(t);                  // the pitfall: ADDING matrices
-    drawMat3(wrong, "T + T   (adding matrices is NOT composing: look at the diagonal)", 640, 380);
+    drawMat3(wrong, "T + T   (NOT composing: see the diagonal)", 640, 380);
 
     igme::hud(std::string("yellow: vector form   cyan: matrix form   ") + (same ? "they match" : "THEY DIFFER") + "   o: order " + (swapOrder ? "R*T*S" : "T*R*S") + "   n/N: times " + ofToString(times)
               + "\narrows: t " + igme::fmt(t) + "   q/a: angle " + igme::fmt(deg, 0) + "   w/s: scale " + igme::fmt(s)
