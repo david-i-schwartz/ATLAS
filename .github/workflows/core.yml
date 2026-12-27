@@ -17,8 +17,8 @@ jobs:
       - name: Install glm
         run: sudo apt-get update && sudo apt-get install -y libglm-dev
       - name: Configure
-        run: cmake -S . -B build-check -DATLAS_ENGINE=stub -DATLAS_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug
+        run: cmake -S . -B build-check -DATLAS_ENGINE=stub -DATLAS_SANITIZE=ON -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG="-O1 -g"
       - name: Build
         run: cmake --build build-check --parallel
       - name: Test
-        run: ctest --test-dir build-check --output-on-failure
+        run: ctest --test-dir build-check --output-on-failure --parallel 4

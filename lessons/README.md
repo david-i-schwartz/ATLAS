@@ -1,6 +1,6 @@
 # Lessons
 
-**Status: three examples, and no full lessons yet.**
+**Status: seven examples, and no full lessons yet.**
 
 ## Examples that draw
 
@@ -11,6 +11,10 @@ They use the [physics library](../physics/) for the motion and the [graphics cor
 | [`physics-billiards`](concepts/physics-billiards/) | Balls that hit, from 1 to 300, and why a grid helps |
 | [`physics-crate-stack`](concepts/physics-crate-stack/) | Crates that rest on each other, and a ball to knock them down |
 | [`physics-ragdoll`](concepts/physics-ragdoll/) | A body made of capsules and joints, falling down stairs |
+| [`physics-rope-cloth`](concepts/physics-rope-cloth/) | A flag, a cloth on a ball, and a rope, with three ways to step springs |
+| [`physics-chains`](concepts/physics-chains/) | A heavy ball on a chain, a bridge, and a windmill with a motor |
+| [`physics-flocks`](concepts/physics-flocks/) | A flock, a chase, and a crowd |
+| [`physics-sparks`](concepts/physics-sparks/) | Sparks, smoke, and snow, and the wind that moves them |
 
 `concepts/shared/view3d.h` holds the camera and the shapes that the 3-D examples share.
 

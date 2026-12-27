@@ -2,7 +2,7 @@
 
 Game programming examples in C++ from RIT's School of Interactive Games and Media, being rebuilt into one connected library.
 
-**Status: early.** The graphics core ([`core/`](core/)) and the physics library ([`physics/`](physics/)) have first versions, and [three examples](lessons/) use both: billiards, a crate stack, and a ragdoll. No full lessons have been rebuilt yet.
+**Status: early.** The graphics core ([`core/`](core/)) and the physics library ([`physics/`](physics/)) have first versions, and [seven examples](lessons/) use both: billiards, a crate stack, a ragdoll, rope and cloth, chains, flocks, and sparks. No full lessons have been rebuilt yet.
 
 ## What this is
 
