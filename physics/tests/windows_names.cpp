@@ -3,6 +3,7 @@
 // define it in your own project too.
 #define NOMINMAX
 #include <windows.h>
+#include "atlas/physics/adaptive.h"
 #include "atlas/physics/body2d.h"
 #include "atlas/physics/body3d.h"
 #include "atlas/physics/bounce2d.h"
@@ -22,6 +23,7 @@
 #include "atlas/physics/overlap3d.h"
 #include "atlas/physics/pairs.h"
 #include "atlas/physics/particles.h"
+#include "atlas/physics/pid.h"
 #include "atlas/physics/rays.h"
 #include "atlas/physics/shapes.h"
 #include "atlas/physics/shapes2d.h"

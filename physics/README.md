@@ -4,7 +4,8 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 
 | Header | What it has |
 |---|---|
-| [`steps.h`](include/atlas/physics/steps.h) | Five time steps: Euler, semi-implicit Euler, midpoint, Verlet, and RK4 |
+| [`steps.h`](include/atlas/physics/steps.h) | Five fixed time steps: Euler, semi-implicit Euler, midpoint, Verlet, and RK4 |
+| [`adaptive.h`](include/atlas/physics/adaptive.h) | `stepAdaptive`: a time step that picks its own length, short where the motion is hard, for orbits and long shots |
 | [`shapes2d.h`](include/atlas/physics/shapes2d.h) | The shared 2-D shapes: `Circle`, `Box` (upright or turned), and convex `Polygon` |
 | [`shapes.h`](include/atlas/physics/shapes.h) | Shapes for 2-D and 3-D alike: `Segment`, `Triangle`, `Capsule`, and `Plane`, and a 3-D `Sphere` |
 | [`overlap2d.h`](include/atlas/physics/overlap2d.h) | `overlap(a, b)`: do two shapes overlap, and which way out is shortest? It uses the separating axis test (the gap test) for boxes and polygons |
@@ -24,6 +25,7 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`overlap3d.h`](include/atlas/physics/overlap3d.h) | `overlap` for spheres and capsules, against each other, triangles, and 3-D boxes |
 | [`springs.h`](include/atlas/physics/springs.h) | `Net`: ropes and cloth, in 2-D or 3-D, with three ways to step them. `longestStep` says how long a step the springs can take |
 | [`steering.h`](include/atlas/physics/steering.h) | `Agent`: characters that seek, flee, arrive, chase, dodge, follow a path, and move in flocks, in 2-D or 3-D |
+| [`pid.h`](include/atlas/physics/pid.h) | `Pid`: how hard to push so that something goes to a target and stays there, turned the right way too |
 | [`particles.h`](include/atlas/physics/particles.h) | `Particles`, `Emitter`, `Swirl`, and `Gusts`: sparks, smoke, snow, and leaves, in 2-D or 3-D |
 | [`body3d.h`](include/atlas/physics/body3d.h) | `Body3`: a 3-D body that turns with a quaternion, and keeps its angular momentum as it tumbles |
 | [`contacts3d.h`](include/atlas/physics/contacts3d.h) | `overlap` and `contacts` for turned 3-D boxes, with all 15 directions of the gap test |
@@ -232,6 +234,19 @@ fire.emit(smoke, dt);
 
 A particle that dies gives its place to the last one in the list, so the order changes. If you draw smoke see-through, sort it from back to front first.
 
+A `Pid` decides how hard to push. This drone flies to a point and hovers there, though its weight pulls it down:
+
+```cpp
+#include "atlas/physics/pid.h"
+using namespace atlas::physics;
+
+Pid<glm::vec3> pilot = springDamperAndSum<glm::vec3>(1.5f, 3.0f);           // for 1.5 kg, and how quick
+pilot.strongest = 40;                                                       // newtons
+glm::vec3 push = pilot.push(target - drone.x, drone.v, dt);                 // then, every step
+drone.v += (push / 1.5f + gravity) * dt;
+drone.x += drone.v * dt;
+```
+
 ## Build and test
 
 It needs CMake 3.22 and glm (`apt install libglm-dev` on Ubuntu). It does not need openFrameworks.
@@ -258,7 +273,7 @@ If your own project includes `<windows.h>`, define `NOMINMAX` before it. Otherwi
 GitHub builds the library and runs every test after each change: on Linux with g++ and clang++, and on Windows with Visual Studio 2022 and 2026, in Debug and Release.
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. The closest points of two convex shapes are proven by a plane that fits between them, and a hull by finding that it is closed and that no point sticks out. The touches in a big pile are compared with testing every pair, and thousands of bullets at up to 2,000 m/s must stay on their side of a thin wall. `firstTouch` is compared with small steps, and with the exact sweep of two upright boxes. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. The closest points of two convex shapes are proven by a plane that fits between them, and a hull by finding that it is closed and that no point sticks out. The touches in a big pile are compared with testing every pair, and thousands of bullets at up to 2,000 m/s must stay on their side of a thin wall. `firstTouch` is compared with small steps, and with the exact sweep of two upright boxes. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps. PID control is compared with its exact answers, and adaptive steps must close a long, thin orbit.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
