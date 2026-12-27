@@ -6,6 +6,7 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 |---|---|
 | [`steps.h`](include/atlas/physics/steps.h) | Five fixed time steps: Euler, semi-implicit Euler, midpoint, Verlet, and RK4 |
 | [`adaptive.h`](include/atlas/physics/adaptive.h) | `stepAdaptive`: a time step that picks its own length, short where the motion is hard, for orbits and long shots |
+| [`gravity.h`](include/atlas/physics/gravity.h) | `Stars`: gravity between many bodies, with a tree that makes thousands of them quick, in 2-D or 3-D |
 | [`shapes2d.h`](include/atlas/physics/shapes2d.h) | The shared 2-D shapes: `Circle`, `Box` (upright or turned), and convex `Polygon` |
 | [`shapes.h`](include/atlas/physics/shapes.h) | Shapes for 2-D and 3-D alike: `Segment`, `Triangle`, `Capsule`, and `Plane`, and a 3-D `Sphere` |
 | [`overlap2d.h`](include/atlas/physics/overlap2d.h) | `overlap(a, b)`: do two shapes overlap, and which way out is shortest? It uses the separating axis test (the gap test) for boxes and polygons |
@@ -247,6 +248,20 @@ drone.v += (push / 1.5f + gravity) * dt;
 drone.x += drone.v * dt;
 ```
 
+Every body in `Stars` pulls on every other one:
+
+```cpp
+#include "atlas/physics/gravity.h"
+using namespace atlas::physics;
+
+Stars<glm::vec3> sky;
+sky.gravity.G = 1;                                                          // units that suit a game
+sky.gravity.soft = 0.05f;                                                   // so that close passes don't throw anyone out
+sky.add({0, 0, 0}, {0, 0, 0}, 1000);                                        // where, velocity, and mass
+sky.add({10, 0, 0}, {0, 0, 10}, 1);                                         // speed sqrt(1000 / 10): a circle
+for (int i = 0; i < 600; ++i) sky.step(1.0f / 60);
+```
+
 ## Build and test
 
 It needs CMake 3.22 and glm (`apt install libglm-dev` on Ubuntu). It does not need openFrameworks.
@@ -273,7 +288,7 @@ If your own project includes `<windows.h>`, define `NOMINMAX` before it. Otherwi
 GitHub builds the library and runs every test after each change: on Linux with g++ and clang++, and on Windows with Visual Studio 2022 and 2026, in Debug and Release.
 
 - **Known answers**, worked out by hand.
-- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. The closest points of two convex shapes are proven by a plane that fits between them, and a hull by finding that it is closed and that no point sticks out. The touches in a big pile are compared with testing every pair, and thousands of bullets at up to 2,000 m/s must stay on their side of a thin wall. `firstTouch` is compared with small steps, and with the exact sweep of two upright boxes. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps. PID control is compared with its exact answers, and adaptive steps must close a long, thin orbit.
+- **A second method.** Overlaps are compared with plain geometry (is a corner inside, or do sides cross?), GJK and EPA with the gap test, contact points with the exact shape that two boxes share, the push in a hit with a step-by-step search, and each time step with its expected order of accuracy. Every hit must also keep momentum and angular momentum, and the pushes in a pile must obey the rules of contact. Every closest point is checked against the rule that proves it is the closest. A double pendulum is compared with its own equations, solved with RK4. Rays are compared with marching along them in safe steps. A hanging chain is compared with a catenary, and the implicit step with the equation that it solves. Neighbors in a flock are compared with testing everybody. The grid and the trees must give the same answers as testing everything. The closest points of two convex shapes are proven by a plane that fits between them, and a hull by finding that it is closed and that no point sticks out. The touches in a big pile are compared with testing every pair, and thousands of bullets at up to 2,000 m/s must stay on their side of a thin wall. `firstTouch` is compared with small steps, and with the exact sweep of two upright boxes. Winds are checked to let as much air out of any place as they let in, and drag is compared with the same motion in 100,000 tiny steps. Turning in 3-D is compared with Euler's equations, solved in much smaller steps. PID control is compared with its exact answers, and adaptive steps must close a long, thin orbit. Gravity with the tree is compared with adding up every pull, and three bodies must dance a known figure eight.
 - **The browser app's numbers.** The files in [`tests/cases/`](tests/cases/) hold answers from the app's own JavaScript. The C++ must match them.
 
 ## Not here yet
