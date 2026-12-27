@@ -9,7 +9,7 @@ void ofApp::setup() {
 
 void ofApp::buildChain() {
     ps.clear(); ss.clear(); exploded = false;
-    for (int i = 0; i < 14; i++) {
+    for (int i = 0; i < 10; i++) {
         Particle q; q.p = igme::center() + glm::vec2(0, -250 + i * 30); q.v = glm::vec2(0);
         q.pinned = (i == 0);
         ps.push_back(q);

@@ -9,6 +9,7 @@ void ofApp::setup() {
              { 3.0f, {700, 500}, ofColor(80, 220, 255) },
              { 4.5f, {900, 150}, ofColor(220, 120, 255) } };
     gui.setup("keyframes");
+    gui.setPosition(800, 20);              // away from the text in the top-left corner
     gui.add(clock.set("time (s)", 0, 0, keys.back().time));
     gui.add(playing.set("play", true));
     gui.add(spriteFps.set("sprite fps", 8, 1, 30));

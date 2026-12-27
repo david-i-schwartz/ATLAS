@@ -26,9 +26,9 @@ void ofApp::draw() {
         float d = glm::dot(glm::normalize(a), glm::normalize(b));                // cos of the angle between them
         float cr = a.x * b.y - a.y * b.x;                                        // 2D cross: a signed area
         bool inCone = d > cos(glm::radians(30.f));
+        igme::color(90); igme::line(c, c + 400.f * glm::normalize(a)); igme::line(c, c - 400.f * glm::normalize(a));   // first, so the arrow is on top
         igme::color(255, 220, 60); igme::arrow(c, c + a); igme::text("a (rotating)", c.x + a.x, c.y + a.y);
         igme::color(inCone ? ofColor(255, 80, 80) : ofColor(120, 200, 255)); igme::arrow(c, m); igme::text("b (mouse)", m.x, m.y);
-        igme::color(90); igme::line(c, c + 400.f * glm::normalize(a)); igme::line(c, c - 400.f * glm::normalize(a));
         igme::hud("mode 2: dot(a^, b^) = " + igme::fmt(d, 3) + " = cos(angle)   angle " + igme::fmt(glm::degrees(acos(ofClamp(d, -1, 1))), 0) + " deg"
                   + "   " + (d > 0 ? "b is in FRONT of a" : "b is BEHIND a") + "\n2D cross = " + igme::fmt(cr, 0) + "   " + (cr > 0 ? "b is to the RIGHT of a (screen y is down)" : "b is to the LEFT of a")
                   + "\nred when b is inside a's 30-degree cone: dot > cos(30)");

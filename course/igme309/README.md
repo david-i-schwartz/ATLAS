@@ -2,7 +2,16 @@
 
 One folder per concept, numbered in course order (25 and 26 were added later for input and UI and belong to week 8). Every example draws through one header, `igme/draw.h`, and every README has the same three headings: **Before you start** (the day and patch kit it leans on), **What's new**, **Try**.
 
-Status: every example compiles with g++ under AddressSanitizer/UBSan against `tools/ofstub` (a stand-in for the OF API) and survives a 200-frame key-and-mouse fuzz; the 23 unit tests in `tests/` pass. The real OF 0.12.1 + VS 2022 build and the windowed capture run (below) are phase 3 of the rebuild plan and have not happened yet; the stub encodes the API as the examples expect it, so the first real build is also the stub's audit.
+Status: all 31 examples build with real openFrameworks 0.12.1, on Linux and on Windows (Visual Studio 2022 and 2026, projects made by the Project Generator). On Linux each one was run and looked at, with its keys and mouse. The 23 unit tests in `tests/` pass on both. In CI every example also compiles with g++ under AddressSanitizer/UBSan against `tools/ofstub` (a stand-in for the OF API) and survives a 200-frame key-and-mouse fuzz. Not done yet: a run on a Windows PC with a graphics card, and the windowed capture run below.
+
+What the first real build found, and what changed:
+
+- Example 27 did not compile (`ofBuffer` has no constructor from a string), and the stub allowed it. The unit tests crashed: `ofRandom` and `ofCamera` need openFrameworks to be set up first.
+- `ofPopStyle()` in 0.12.1 brings the drawing color back wrong (usually black), and `ofDrawBitmapStringHighlight` uses it, so whatever was drawn after a label could turn black. `igme::text` puts the color back. If you call `ofPopStyle()` yourself, set the color again after it.
+- In 16, 18, and 24 the settings panel was under the text. In 17 the labels never showed. In 20 the chain hung below the window. In 28 the shape left the window at `n` = 2.
+- In 08, 10, 12, 17, 24, and 27 the camera started level with the ground, so the grid was one line. It now starts above it.
+- In 10, fly mode jumped at the start of a drag, and the text had the mouse buttons wrong.
+- In 03 and 22 the big circles had visible corners. In 21, 22, and 26 some text ran past the edge of the window.
 
 ## Setup
 1. Install openFrameworks 0.12.1 for Visual Studio (`of_v0.12.1_vs_release`) and Visual Studio 2022 with the Desktop C++ workload.

@@ -7,7 +7,8 @@ public:
     void setup() override;
     void draw() override;
     void keyPressed(int key) override;
-    void drawOriented(glm::vec3 at, glm::quat q, ofColor c, const std::string& label);
+    void drawOriented(glm::vec3 at, glm::quat q, ofColor c);
+    void drawLabel(glm::vec3 at, const std::string& label);
 
     glm::quat qA, qB;                     // two orientations to interpolate between
     float yawDeg = 0, pitchDeg = 0, rollDeg = 0;

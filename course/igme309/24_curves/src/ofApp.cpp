@@ -8,9 +8,11 @@ void ofApp::setup() {
     for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++)
         patch[i][j] = { (i - 1.5f) * 100, 60 * sin(i * 1.3f) * cos(j * 1.1f), (j - 1.5f) * 100 };
     gui.setup("curves");
+    gui.setPosition(800, 20);              // away from the text in the top-left corner
     gui.add(t.set("t", 0.3f, 0, 1));
     gui.add(scaffold.set("de Casteljau scaffold", true));
     cam.setDistance(600);
+    cam.orbitDeg(0, -25, 600);          // start 25 degrees above the ground, so the grid is not seen edge-on
 }
 
 // The curve math lives in igme/curves.h (so the unit tests can check it); this only draws the scaffold.
@@ -60,7 +62,7 @@ void ofApp::draw() {
         gui.draw();
     }
     const char* names[4] = { "Bezier (4 points, de Casteljau)", "Catmull-Rom (through the points)", "uniform B-spline (near the points, C2)", "Bezier patch (4x4, orbit with the mouse)" };
-    igme::hud(std::string("1-4: ") + names[mode - 1] + "   drag control points");
+    igme::hud(std::string("1-4: ") + names[mode - 1] + (mode < 4 ? "   drag control points" : ""));
 }
 
 void ofApp::keyPressed(int key) { if (key >= '1' && key <= '4') mode = key - '0'; }

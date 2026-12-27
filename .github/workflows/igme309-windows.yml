@@ -1,0 +1,85 @@
+name: IGME 309 on Windows
+
+on:
+  pull_request:
+    paths: ["course/igme309/**", ".github/workflows/igme309-windows.yml"]
+  workflow_dispatch:
+
+# Builds every IGME 309 example the way the course does: openFrameworks 0.12.1, projects made by its
+# Project Generator, and Visual Studio. Then it runs the unit tests and keeps the programs as a download.
+jobs:
+  windows:
+    name: windows (${{ matrix.vs }}, openFrameworks 0.12.1)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { vs: "VS 2022", os: windows-2022, toolset: v143 }
+          - { vs: "VS 2026", os: windows-2025, toolset: v145 }     # the projects ask for 2022's compiler (v143); this uses 2026's
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get openFrameworks, and put the examples in its apps folder
+        shell: bash
+        run: |
+          curl -sSfL -o of.zip https://github.com/openframeworks/openFrameworks/releases/download/0.12.1/of_v0.12.1_vs_release.zip
+          7z x -y of.zip > /dev/null
+          mkdir -p of_v0.12.1_vs_release/apps
+          cp -r course/igme309 of_v0.12.1_vs_release/apps/igme309
+          cd of_v0.12.1_vs_release/apps/igme309 && bash tools/sync_igme.sh
+      - name: Make the projects with the Project Generator
+        shell: pwsh
+        run: |
+          $of = "$PWD\of_v0.12.1_vs_release"
+          $pg = "$of\projectGenerator\resources\app\app\projectGenerator.exe"
+          $bad = 0
+          foreach ($d in Get-ChildItem "$of\apps\igme309" -Directory | Where-Object { Test-Path "$($_.FullName)\src\main.cpp" }) {
+            $addons = if (Test-Path "$($d.FullName)\addons.make") { (Get-Content "$($d.FullName)\addons.make" | Where-Object { $_ }) -join "," } else { "" }
+            $out = & $pg "-o$of" "-pvs" "-a$addons" $d.FullName 2>&1
+            if (-not (Test-Path "$($d.FullName)\$($d.Name).vcxproj")) { "no project for $($d.Name)"; $out; $bad++ }
+          }
+          exit $bad
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build
+        shell: pwsh
+        run: |
+          $apps = "$PWD\of_v0.12.1_vs_release\apps\igme309"
+          $bad = @()
+          foreach ($p in Get-ChildItem $apps -Directory | ForEach-Object { "$($_.FullName)\$($_.Name).sln" } | Where-Object { Test-Path $_ }) {
+            msbuild $p /m /nologo /v:minimal /clp:Summary /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=${{ matrix.toolset }}
+            if ($LASTEXITCODE -ne 0) { $bad += Split-Path $p -Leaf }
+          }
+          "did not build: $($bad.Count) $bad"
+          exit $bad.Count
+      - name: Unit tests
+        shell: pwsh
+        run: |
+          Set-Location of_v0.12.1_vs_release\apps\igme309\tests\bin
+          .\tests.exe
+          exit $LASTEXITCODE
+      - name: Gather the programs in one folder
+        shell: bash
+        run: |
+          mkdir -p igme309/data
+          for bin in of_v0.12.1_vs_release/apps/igme309/{[0-9]*,a1_*}/bin; do cp -r "$bin"/*.exe "$bin"/*.dll igme309/; done
+          ls -la igme309; test "$(ls igme309/*.exe | wc -l)" = 31
+      - name: No program is missing a file
+        # This machine has no graphics card, so a program may stop when it asks for a window. Windows gives a
+        # code of its own when a DLL is missing, and that is what this step looks for.
+        shell: pwsh
+        run: |
+          $missing = 0
+          foreach ($exe in Get-ChildItem igme309 -Filter *.exe) {
+            $p = Start-Process $exe.FullName -WorkingDirectory $exe.DirectoryName -PassThru
+            $null = $p.Handle
+            Start-Sleep 2
+            if (-not $p.HasExited) { "$($exe.Name): still running"; $p.Kill(); continue }
+            "$($exe.Name): stopped with code 0x{0:X8}" -f $p.ExitCode
+            if ($p.ExitCode -in -1073741515, -1073741511) { $missing++ }     # 0xC0000135, 0xC0000139
+          }
+          exit $missing
+      - uses: actions/upload-artifact@v4
+        with:
+          name: igme309-windows-programs (${{ matrix.vs }})
+          path: igme309

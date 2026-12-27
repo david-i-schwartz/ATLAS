@@ -1,7 +1,7 @@
 // Example 27 -- matrix_inspector | Days 10-11, 15 | Build T, R, S and M = T*R*S; read every number; check them against Octave and against OF's own stack.
 #include "ofApp.h"
 
-void ofApp::setup() { ofSetWindowTitle("27 matrix_inspector"); igme::background(30); cam.setDistance(500); }
+void ofApp::setup() { ofSetWindowTitle("27 matrix_inspector"); igme::background(30); cam.setDistance(500); cam.orbitDeg(0, -25, 500); }
 
 void ofApp::drawMatrix(const glm::mat4& m, const std::string& title, float x, float y, const glm::mat4* compare) {
     igme::color(255, 220, 60); igme::text(title, x, y);
@@ -69,7 +69,7 @@ void ofApp::draw() {
     ofDrawBitmapString(mem, 20, 674);
 
     // 4. a picture of the same transform: a unit box drawn through M
-    ofEnableDepthTest(); cam.begin();
+    ofEnableDepthTest(); cam.begin(ofRectangle(400, 100, igme::width() - 400, igme::height() - 290));      // right of the numbers
     igme::grid(50, 6); igme::axes(100);
     { igme::Push push; igme::mult(M); igme::color(255, 160, 60); igme::fill(false); ofDrawBox(0, 0, 0, 100); igme::fill(true); igme::axes(60); }
     igme::color(120, 200, 255); igme::sphere(glm::vec3(byGlm), 4);
@@ -88,6 +88,6 @@ void ofApp::keyPressed(int key) {
     if (key == OF_KEY_RIGHT) params[selected] += step;
     if (key == 't') testPoint = { ofRandom(-50, 50), ofRandom(-50, 50), ofRandom(-50, 50), 1 };
     if (key == 'c') { ofSetClipboardString(octaveScript()); status = "Octave script copied to the clipboard"; }
-    if (key == 'x') { ofBufferToFile("matrix_check.m", ofBuffer(octaveScript())); status = "wrote bin/data/matrix_check.m"; }
+    if (key == 'x') { ofBuffer file; file.set(octaveScript()); ofBufferToFile("matrix_check.m", file); status = "wrote bin/data/matrix_check.m"; }
     if (key == 'r') { float d[9] = { 100, 50, 0, 30, 0, 0, 1.5f, 1.5f, 1 }; for (int i = 0; i < 9; i++) params[i] = d[i]; }
 }

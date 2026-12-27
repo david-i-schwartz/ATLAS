@@ -60,11 +60,12 @@ inline void scale(glm::vec2 s)                   { ofScale(s.x, s.y, 1); }
 inline void mult(const glm::mat4& m)             { ofMultMatrix(m); }
 
 // ---- text -----------------------------------------------------------------
-inline void text(const std::string& s, float x, float y) { ofDrawBitmapStringHighlight(s, x, y); }
-inline void hud(const std::string& extra = "") {
+// ofDrawBitmapStringHighlight leaves the drawing color black, so save the style and put it back.
+inline void text(const std::string& s, float x, float y) { ofPushStyle(); ofFill(); ofDrawBitmapStringHighlight(s, x, y); ofPopStyle(); }
+inline void hud(const std::string& extra = "", float y = 20) {     // y: where its first line goes
     std::string s = "fps " + ofToString(ofGetFrameRate(), 1) + "   dt " + ofToString(dt() * 1000, 1) + " ms";
     if (!extra.empty()) s += "\n" + extra;
-    ofDrawBitmapStringHighlight(s, 12, 20);
+    text(s, 12, y);
 }
 
 // ---- numbers as strings, for the HUD -------------------------------------
