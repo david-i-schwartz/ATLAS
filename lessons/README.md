@@ -1,6 +1,6 @@
 # Lessons
 
-**Status: seven examples, and no full lessons yet.**
+**Status: ten examples, and no full lessons yet.**
 
 ## Examples that draw
 
@@ -15,6 +15,9 @@ They use the [physics library](../physics/) for the motion and the [graphics cor
 | [`physics-chains`](concepts/physics-chains/) | A heavy ball on a chain, a bridge, and a windmill with a motor |
 | [`physics-flocks`](concepts/physics-flocks/) | A flock, a chase, and a crowd |
 | [`physics-sparks`](concepts/physics-sparks/) | Sparks, smoke, and snow, and the wind that moves them |
+| [`physics-robot-arm`](concepts/physics-robot-arm/) | A robot arm and a crane, moved by PID motors |
+| [`physics-stars`](concepts/physics-stars/) | Two galaxies, a sun with planets, and a cloud of stars, which all pull on each other |
+| [`physics-bsp-level`](concepts/physics-bsp-level/) | A level drawn from back to front, with guards that see you |
 
 `concepts/shared/view3d.h` holds the camera and the shapes that the 3-D examples share.
 
