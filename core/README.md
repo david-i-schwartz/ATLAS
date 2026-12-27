@@ -2,7 +2,7 @@
 
 One small API that every concept lesson draws through, so a lesson on collision or integration contains no graphics API code.
 
-**Status (2026-12-26): first version, built with real openFrameworks.** The demo and the three physics examples build and draw correctly on Linux, with openFrameworks from its master branch. They also build on Windows with Visual Studio 2026 and the nightly package, on GitHub. Nobody has run them on a Windows PC yet. The signatures are a proposal until Dave has reviewed them.
+**Status (2026-12-26): first version, built with real openFrameworks.** The demo and the physics examples build and draw correctly on Linux, with openFrameworks from its master branch. They also build on Windows with Visual Studio 2026 and the nightly package, on GitHub. Dave ran the first three examples on Windows (2026-12-27). The signatures are a proposal until Dave has reviewed them.
 
 ## The idea
 
