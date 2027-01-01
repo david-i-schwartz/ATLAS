@@ -31,3 +31,13 @@ a1_grid_starter      | a                     | 4
 26_ui_menus          | DOWN,UP,ENTER,p       | 6
 27_matrix_inspector  | DOWN,RIGHT,RIGHT      | 8
 28_mult_vs_add       | n,o                   | 6
+29_depth_and_perspective| 3                     | 6
+30_light_vertex_pixel| 3                     | 6
+31_normal_map        | s,s                   | 6
+32_mipmaps           | 4,SPACE               | 8
+33_pbr_material      | 5,c                   | 6
+34_shader_gallery    | 5                     | 6
+35_shadow_map        | s                     | 6
+36_many_copies       | +                     | 6
+37_ray_tree          | UP                    | 6
+38_path_tracer       | a,a                   | 8

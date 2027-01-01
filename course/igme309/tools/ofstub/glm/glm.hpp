@@ -86,6 +86,8 @@ inline vec3 cross(const vec3& a, const vec3& b) { return vec3(a.y * b.z - a.z * 
 inline float mix(float a, float b, float t) { return a + (b - a) * t; }
 inline vec2 mix(const vec2& a, const vec2& b, float t) { return a + (b - a) * t; }
 inline vec3 mix(const vec3& a, const vec3& b, float t) { return a + (b - a) * t; }
+inline vec3 min(const vec3& a, const vec3& b) { return { std::min(a.x, b.x), std::min(a.y, b.y), std::min(a.z, b.z) }; }
+inline vec3 max(const vec3& a, const vec3& b) { return { std::max(a.x, b.x), std::max(a.y, b.y), std::max(a.z, b.z) }; }
 inline float clamp(float v, float lo, float hi) { return std::min(std::max(v, lo), hi); }
 inline vec2 clamp(const vec2& v, const vec2& lo, const vec2& hi) { return vec2(clamp(v.x, lo.x, hi.x), clamp(v.y, lo.y, hi.y)); }
 inline float radians(float d) { return d * 3.14159265358979f / 180.f; }
