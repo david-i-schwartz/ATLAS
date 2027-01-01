@@ -20,7 +20,7 @@ Do not reopen these without Dave.
 - Concept lessons (physics, math, collision, data structures, AI) draw only through the graphics core. They never include or call OpenGL, Vulkan or openFrameworks directly.
 - The graphics core is one small API with two engines underneath: openFrameworks and a separate Vulkan core that lives in this repo.
 - openFrameworks is used as released. Do not fork it, patch it or write a renderer inside it. It wraps OpenGL, and that is accepted.
-- OpenGL is not taught and not called by any lesson. Graphics topics are taught on the graphics path, in Vulkan.
+- OpenGL is not taught and not called by any lesson. Graphics topics are taught on the graphics path, in Vulkan. One exception (Dave, 2027-01-01): the IGME 309 examples (`course/igme309/`) may use OpenGL shaders (GLSL) through openFrameworks, with `ofShader` and `ofFbo`, because openFrameworks is what the course uses. Other lessons still may not.
 - The graphics core is the smallest one (Dave, 2026-12-01): shapes, colour and style, time, window and input, the transform stack, cameras, scene nodes, depth, a few GUI widgets, and keyboard and mouse events. Meshes, lights, images and fonts stay on the openFrameworks engine only until the Vulkan core needs them. `core/API-DRAFT.md` lists the calls.
 - The core exposes glm types directly (`glm::vec2`, `glm::vec3`, `glm::mat4`, `glm::quat`); it does not wrap them (Dave, 2026-12-01).
 - Lessons and the graphics core build with CMake. Visual Studio solutions are generated from CMake, not kept in the repository (Dave, 2026-12-02, taking Claude's recommendation: it is the one setup that also builds in CI on Linux). `course/igme309` is the exception: its examples keep using the openFrameworks Project Generator, as the course does.
