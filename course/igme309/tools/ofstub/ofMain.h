@@ -10,6 +10,7 @@
 // ---------------------------------------------------------------------------
 #include "glm/glm.hpp"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
@@ -34,6 +35,15 @@ enum ofMatrixMode { OF_MATRIX_MODELVIEW, OF_MATRIX_PROJECTION, OF_MATRIX_TEXTURE
 #define GL_LINEAR 0x2601
 #define GL_DEPTH_TEST 0x0B71
 #define GL_CULL_FACE 0x0B44
+#define GL_LINEAR_MIPMAP_NEAREST 0x2701
+#define GL_LINEAR_MIPMAP_LINEAR 0x2703
+#define GL_REPEAT 0x2901
+#define GL_TEXTURE_2D 0x0DE1
+#define GL_DEPTH_COMPONENT24 0x81A6
+#define GL_VERTEX_SHADER 0x8B31
+#define GL_FRAGMENT_SHADER 0x8B30
+typedef unsigned int GLenum;
+enum ofPolyRenderMode { OF_MESH_POINTS, OF_MESH_WIREFRAME, OF_MESH_FILL };
 typedef unsigned int ofIndexType;
 inline void glEnable(int) {}
 inline void glDisable(int) {}
@@ -85,6 +95,7 @@ inline void ofLogWarning(const std::string& m) { std::printf("[warning] %s\n", m
 inline double ofGetLastFrameTime() { return ofstub::st().lastFrameTime; }
 inline float  ofGetElapsedTimef() { return (float)ofstub::st().elapsed; }
 inline uint64_t ofGetElapsedTimeMillis() { return (uint64_t)(ofstub::st().elapsed * 1000); }
+inline uint64_t ofGetElapsedTimeMicros() { return (uint64_t)(ofstub::st().elapsed * 1000000); }
 inline uint64_t ofGetFrameNum() { return (uint64_t)ofstub::st().frame; }
 inline float  ofGetFrameRate() { return (float)(1.0 / ofstub::st().lastFrameTime); }
 inline double ofGetTargetFrameRate() { return ofstub::st().targetFps; }
@@ -126,6 +137,8 @@ typedef ofColor_<float> ofFloatColor;
 
 // ---- drawing state and primitives ------------------------------------------------
 inline void ofBackground(int) {}
+inline void ofClear(float, float, float, float) {}
+inline void ofDisableArbTex() {}
 inline void ofBackground(int, int, int, int = 255) {}
 struct ofStyle { ofColor color{ 255, 255, 255 }; };
 namespace ofstub {
@@ -157,6 +170,7 @@ inline void ofDrawTriangle(float, float, float, float, float, float) { ofstub::d
 inline void ofDrawArrow(const glm::vec3&, const glm::vec3&, float = 0.05f) { ofstub::draw(); }
 inline void ofDrawBox(float, float, float, float) { ofstub::draw(); }
 inline void ofDrawBox(const glm::vec3&, float) { ofstub::draw(); }
+inline void ofDrawBox(const glm::vec3&, float, float, float) { ofstub::draw(); }
 inline void ofDrawSphere(float, float, float, float) { ofstub::draw(); }
 inline void ofDrawSphere(const glm::vec3&, float) { ofstub::draw(); }
 inline void ofDrawAxis(float) { ofstub::draw(); }
@@ -234,13 +248,15 @@ struct ofPixels {
 struct ofTexture {
     size_t w = 0, h = 0;
     void loadData(const ofPixels& p) { w = p.w; h = p.h; }
-    void setTextureMinMagFilter(int, int) {}
+    void setTextureMinMagFilter(int, int) {} void setTextureWrap(int, int) {} void generateMipmap() {}
     void draw(float, float, float, float) const { ofstub::draw(); }
 };
 struct ofImage {
     ofPixels px;
     bool load(const std::string&) { return false; }
-    void setFromPixels(const ofPixels& p) { px = p; }
+    ofTexture tex;
+    void setFromPixels(const ofPixels& p) { px = p; tex.loadData(p); }
+    ofTexture& getTexture() { return tex; }
     void update() {}
     void draw(float, float, float, float) const { ofstub::draw(); }
     void draw(float, float) const { ofstub::draw(); }
@@ -250,11 +266,12 @@ struct ofImage {
 
 // ---- meshes --------------------------------------------------------------------------
 struct ofMesh {
-    std::vector<glm::vec3> v, n; std::vector<ofFloatColor> c; std::vector<ofIndexType> idx; ofPrimitiveMode mode = OF_PRIMITIVE_TRIANGLES;
-    void clear() { v.clear(); n.clear(); c.clear(); idx.clear(); }
+    std::vector<glm::vec3> v, n; std::vector<glm::vec2> t; std::vector<ofFloatColor> c; std::vector<ofIndexType> idx; ofPrimitiveMode mode = OF_PRIMITIVE_TRIANGLES;
+    void clear() { v.clear(); n.clear(); t.clear(); c.clear(); idx.clear(); }
     void setMode(ofPrimitiveMode m) { mode = m; }
     void addVertex(const glm::vec3& p) { v.push_back(p); }
     void addNormal(const glm::vec3& p) { n.push_back(p); }
+    void addTexCoord(const glm::vec2& p) { t.push_back(p); }
     void addColor(const ofFloatColor& col) { c.push_back(col); }
     void addIndex(ofIndexType i) { idx.push_back(i); }
     void addTriangle(ofIndexType a, ofIndexType b, ofIndexType d) { idx.push_back(a); idx.push_back(b); idx.push_back(d); }
@@ -262,11 +279,59 @@ struct ofMesh {
     size_t getNumIndices() const { return idx.size(); }
     glm::vec3 getVertex(size_t i) const { return v.at(i); }
     std::vector<glm::vec3>& getVertices() { return v; }
+    glm::vec3 getNormal(size_t i) const { return n.at(i); }
+    glm::vec2 getTexCoord(size_t i) const { return t.at(i); }
+    ofIndexType getIndex(size_t i) const { return idx.at(i); }
     void draw() const { for (auto i : idx) (void)v.at(i); ofstub::draw(); }      // .at(): an out-of-range index is a real bug
     void drawWireframe() const { draw(); }
     void drawVertices() const { ofstub::draw(); }
 };
-struct ofVboMesh : ofMesh { ofVboMesh() {} ofVboMesh(const ofMesh& m) : ofMesh(m) {} };
+struct ofVboMesh : ofMesh { ofVboMesh() {} ofVboMesh(const ofMesh& m) : ofMesh(m) {} void drawInstanced(ofPolyRenderMode, int) const { draw(); } };
+
+// ---- shaders and framebuffers ----------------------------------------------------------
+// Nothing is compiled here. The stub does catch a uniform that no shader of the program names (a typo that real
+// OpenGL ignores without a word), a uniform set outside begin/end, and a program used before it is linked. With
+// IGME_SHADERS=folder it writes every source there, and tools/check_shaders.sh compiles those with glslangValidator.
+struct ofShader {
+    std::string source; bool linked = false; mutable bool on = false;
+    static void stop(const std::string& why) { std::printf("[stub] ofShader: %s\n", why.c_str()); std::fflush(stdout); std::abort(); }
+    bool setupShaderFromSource(GLenum type, const std::string& s) {
+        static int count = 0; source += s;
+        if (const char* dir = std::getenv("IGME_SHADERS")) {
+            std::string name = std::string(dir) + "/" + std::to_string(count++) + (type == GL_VERTEX_SHADER ? ".vert" : ".frag");
+            if (FILE* f = std::fopen(name.c_str(), "w")) { std::fputs(s.c_str(), f); std::fclose(f); }
+        }
+        return true;
+    }
+    bool bindDefaults() { return true; }
+    bool linkProgram() { return linked = true; }
+    bool isLoaded() const { return linked; }
+    void begin() const { if (!linked) stop("begin() before linkProgram()"); on = true; }
+    void end() const { on = false; }
+    void setUniform1i(const std::string& n, int) const { check(n); }
+    void setUniform1f(const std::string& n, float) const { check(n); }
+    void setUniform2f(const std::string& n, float, float) const { check(n); }
+    void setUniform3f(const std::string& n, float, float, float) const { check(n); }
+    void setUniform3f(const std::string& n, const glm::vec3&) const { check(n); }
+    void setUniformMatrix4f(const std::string& n, const glm::mat4&, int = 1) const { check(n); }
+    void setUniformTexture(const std::string& n, const ofTexture&, int) const { check(n); }
+private:
+    void check(const std::string& n) const {
+        if (!on) stop("uniform " + n + " set outside begin() and end()");
+        auto word = [](char c) { return std::isalnum((unsigned char)c) || c == '_'; };
+        for (size_t i = source.find(n); i != std::string::npos; i = source.find(n, i + 1))
+            if ((i == 0 || !word(source[i - 1])) && !word(source[i + n.size()])) return;
+        stop("no shader of this program has the uniform " + n);
+    }
+};
+struct ofFboSettings { int width = 0, height = 0, textureTarget = 0, minFilter = 0, maxFilter = 0, depthStencilInternalFormat = 0; bool useDepth = false, depthStencilAsTexture = false; };
+struct ofFbo {
+    ofTexture depth; ofFboSettings set;
+    void allocate(const ofFboSettings& s) { set = s; }
+    void begin() const { if (set.width <= 0) { std::printf("[stub] ofFbo: begin() before allocate()\n"); std::abort(); } }
+    void end() const {}
+    ofTexture& getDepthTexture() { if (!set.depthStencilAsTexture) { std::printf("[stub] ofFbo: the depth is not a texture\n"); std::abort(); } return depth; }
+};
 
 // ---- nodes, cameras, lights, primitives -------------------------------------------------
 class ofNode {

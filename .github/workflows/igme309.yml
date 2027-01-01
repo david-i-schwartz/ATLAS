@@ -7,7 +7,7 @@ on:
     paths: ["course/igme309/**", ".github/workflows/igme309.yml"]
 
 # Builds every example with g++ against the openFrameworks API stub (tools/ofstub) under ASan/UBSan, runs each
-# headlessly for 200 frames with a key-and-mouse fuzz, then runs the 23 unit tests on the shared igme headers.
+# headlessly for 200 frames with a key-and-mouse fuzz, then runs the 31 unit tests on the shared igme headers.
 # This does NOT build with real openFrameworks; that is the Windows capture run in tools/capture_all.ps1.
 jobs:
   stub-build-and-tests:
@@ -29,3 +29,7 @@ jobs:
           g++ -std=c++17 -O1 -fsanitize=address,undefined -Wall -Wno-unused-parameter -Wno-sign-compare \
               -Itools/ofstub -Itests/src tests/src/*.cpp -o /tmp/igme_tests
           ASAN_OPTIONS=detect_leaks=0 /tmp/igme_tests
+      - name: Shaders compile (Khronos reference compiler)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
+          bash tools/check_shaders.sh
