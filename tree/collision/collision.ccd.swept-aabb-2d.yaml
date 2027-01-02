@@ -9,4 +9,8 @@ teaches:
 - axis of collision
 sources:
 - IGME-RIT/physics-sweptAABB2D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/sweep2d.h: sweep(const Box& box, glm::vec2 v, const Box& wall, float dt)
+tests:
+- physics/tests/test_sweep2d.cpp: sweep_agrees_with_small_steps
+status: has code

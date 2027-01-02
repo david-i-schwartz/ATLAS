@@ -9,5 +9,9 @@ teaches:
 - stacking
 sources:
 - IGME-RIT/physics-3D-SimultaneousCollisionResolution-RestingContacts
-status: todo
+code:
+- physics/include/atlas/physics/world2d.h: struct World
+tests:
+- physics/tests/test_world2d.cpp: five_crates_rest_and_each_level_holds_the_weight_above_it
+status: has code
 note: The one 2021 engine repo. Stacking and sleeping are only partly covered; the rest is a gap.

@@ -7,5 +7,9 @@ teaches:
 - contact after decoupling in 3D
 sources:
 - IGME-RIT/physics-3D-ConvexHullPointofCollision-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/contacts_convex3d.h: contacts(const Hull& a, const Hull& b)
+tests:
+- physics/tests/test_shapes3.cpp: contact_points_of_every_pair_are_in_both_shapes_and_the_way_out_works
+status: has code
 note: 'Index: builds on SAT MTV 3D.'

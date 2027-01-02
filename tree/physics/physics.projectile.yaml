@@ -8,5 +8,9 @@ teaches:
 - closed-form y(t) as a check on the integrator
 sources:
 - IGME-RIT/physics-kinematic-projectile-motion
-status: todo
+code:
+- physics/include/atlas/physics/steps.h: stepVerlet(
+tests:
+- physics/tests/test_steps.cpp: a_fall_is_exact_with_uneven_steps
+status: has code
 note: Not linked from the index docs.

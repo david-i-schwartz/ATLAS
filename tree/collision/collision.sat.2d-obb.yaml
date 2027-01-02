@@ -9,5 +9,9 @@ teaches:
 sources:
 - IGME-RIT/physics-SAT2DOBB-VisualStudio
 - IGME-RIT/physics-collisions-SAT-2D-polygons
-status: todo
+code:
+- physics/include/atlas/physics/overlap2d.h: overlap(const Box& a, const Box& b)
+tests:
+- physics/tests/test_overlap2d.cpp: boxes_agree_with_geometry_and_the_way_out_works
+status: has code
 note: course/igme309/22_aabb_sat mode 5 and igme/sat.h. physics-collisions-SAT-2D-polygons is not linked from the index docs.

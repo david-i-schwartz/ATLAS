@@ -6,5 +6,9 @@ requires:
 teaches:
 - penetration depth after GJK
 sources: []
-status: todo
+code:
+- physics/include/atlas/physics/convex3d.h: overlapConvex(const A& a
+tests:
+- physics/tests/test_convex3d.cpp: convex3d_matches_the_box_test
+status: has code
 note: 'Gap: no original.'

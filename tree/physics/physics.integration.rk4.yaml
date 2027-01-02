@@ -9,5 +9,9 @@ teaches:
 sources:
 - IGME-RIT/physics-RK4-Integrator-VisualStudio
 - IGME-RIT/physics-kinematics-euler-vs-rk2-vs-rk4
-status: todo
+code:
+- physics/include/atlas/physics/steps.h: stepRK4(
+tests:
+- physics/tests/test_steps.cpp: each_rule_has_its_order_of_accuracy
+status: has code
 note: course/igme309/19_integrators compares Euler, semi-implicit Euler, Verlet and RK4 on one orbit.

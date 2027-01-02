@@ -10,4 +10,8 @@ sources:
 - IGME-RIT/spatial-partitioning-quadtree
 - IGME-RIT/spatial-partitioning-quadtree-graphical
 - IGME-RIT/spatial-partitioning-quadtree-graphical-dynamic
-status: todo
+code:
+- physics/include/atlas/physics/pairs.h: quadtreePairs(
+tests:
+- physics/tests/test_pairs.cpp: all_ways_find_the_same_pairs
+status: has code

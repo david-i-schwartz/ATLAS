@@ -8,5 +8,9 @@ teaches:
 - clipping
 sources:
 - IGME-RIT/physics-3D-SimultaneousCollisionResolution-RestingContacts
-status: todo
+code:
+- physics/include/atlas/physics/contacts3d.h: contacts(const Box3& a, const Box3& b)
+tests:
+- physics/tests/test_contacts3d.cpp: contacts3_lie_in_both_boxes
+status: has code
 note: 'Index: a GDC talk (Dirk Gregorius, Contacts) is the reference; the implementation is inside the Fall 2021 engine repo.'

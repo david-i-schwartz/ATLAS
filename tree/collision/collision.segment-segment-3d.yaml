@@ -7,4 +7,8 @@ teaches:
 - closest points between skew lines
 sources:
 - IGME-RIT/physics-lineSeg-lineSeg-3D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/closest.h: closest(const Segment<V>& s
+tests:
+- physics/tests/test_closest.cpp: closest_pair_is_proven
+status: has code

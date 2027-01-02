@@ -8,5 +8,9 @@ teaches:
 sources:
 - IGME-RIT/OpenGL_KD_Tree
 - IGME-RIT/spatial-partitioning-kdtree-graphical
-status: todo
+code:
+- physics/include/atlas/physics/trees.h: class KdTree
+tests:
+- physics/tests/test_trees.cpp: kd_tree_finds_the_closest
+status: has code
 note: 'Index: the graphical version is slightly buggy.'

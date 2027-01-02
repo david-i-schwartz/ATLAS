@@ -7,4 +7,8 @@ teaches:
 - dot-product sign change
 sources:
 - IGME-RIT/physics-plane-LineSegment-DotProductMethod-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/rays.h: cast(const Ray<V>& ray, const Plane<V>& s)
+tests:
+- physics/tests/test_rays.cpp: ray_known_answers
+status: has code

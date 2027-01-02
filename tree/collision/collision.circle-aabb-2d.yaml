@@ -8,4 +8,8 @@ teaches:
 - clamp the centre into the box
 sources:
 - IGME-RIT/physics-circle-AABB2D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/overlap2d.h: overlap(const Circle& a, const Box& b)
+tests:
+- physics/tests/test_overlap2d.cpp: circles_and_boxes_agree_with_a_many_sided_polygon
+status: has code

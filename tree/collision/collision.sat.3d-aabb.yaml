@@ -8,4 +8,8 @@ teaches:
 - three face axes
 sources:
 - IGME-RIT/physics-SAT3DAABB-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/contacts3d.h: overlap(const Box3& a, const Box3& b)
+tests:
+- physics/tests/test_contacts3d.cpp: contacts3_known_answers
+status: has code

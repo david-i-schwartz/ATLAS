@@ -8,5 +8,9 @@ teaches:
 sources:
 - IGME-RIT/physics-rolling2D-VisualStudio
 - IGME-RIT/physics-rolling-2D-AngularToLinear-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/friction2d.h: collide(Body& a, Body& b
+tests:
+- physics/tests/test_friction2d.cpp: friction_known_answers
+status: has code
 note: 'Two originals: rolling and angular-to-linear rolling; one lesson.'

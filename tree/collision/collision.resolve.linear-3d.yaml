@@ -8,4 +8,8 @@ teaches:
 - impulse along the normal in 3D
 sources:
 - IGME-RIT/physics-3D-linearCollisionResolution-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/world3d.h: struct World3
+tests:
+- physics/tests/test_world3d.cpp: a_dropped_box3_bounces
+status: has code

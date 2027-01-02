@@ -8,4 +8,8 @@ teaches:
 - closest point on a triangle
 sources:
 - IGME-RIT/physics-sphere-triangle3D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/overlap3d.h: overlap(const Sphere& a, const Triangle3& b)
+tests:
+- physics/tests/test_overlap3d.cpp: overlap3d_known_answers
+status: has code

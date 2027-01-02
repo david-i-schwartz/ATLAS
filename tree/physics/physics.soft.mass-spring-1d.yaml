@@ -7,4 +7,8 @@ teaches:
 - a line of masses and springs
 sources:
 - IGME-RIT/physics-massSpring-1D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/springs.h: makeRope(
+tests:
+- physics/tests/test_springs.cpp: a_hanging_rope_stretches_by_the_weight_below
+status: has code

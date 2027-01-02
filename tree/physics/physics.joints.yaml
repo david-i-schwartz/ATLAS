@@ -7,5 +7,9 @@ teaches:
 - distance and hinge constraints
 - constraint solvers
 sources: []
-status: todo
+code:
+- physics/include/atlas/physics/joints2d.h: struct Joint
+tests:
+- physics/tests/test_joints2d.cpp: pendulums_keep_time
+status: has code
 note: 'Gap: no original.'

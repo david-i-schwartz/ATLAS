@@ -9,3 +9,4 @@ teaches:
 sources:
 - IGME-RIT/physics-drag-2D-VisualStudio
 status: todo
+note: The library (particles.h) has drag that grows with speed, not with its square, so this is still to do.

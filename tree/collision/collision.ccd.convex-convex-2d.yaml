@@ -8,4 +8,8 @@ teaches:
 - conservative advancement or swept SAT
 sources:
 - IGME-RIT/physics-convexPolygon-ConvexPolygon2D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/moving.h: firstTouch(const A& a
+tests:
+- physics/tests/test_moving.cpp: first_touch_2d
+status: has code

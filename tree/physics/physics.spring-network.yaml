@@ -9,5 +9,9 @@ teaches:
 sources:
 - IGME-RIT/physics-spring-spiderweb
 - IGME-RIT/physics-trussPhysics
-status: todo
+code:
+- physics/include/atlas/physics/springs.h: struct Net
+tests:
+- physics/tests/test_springs.cpp: a_held_chain_hangs_in_a_catenary
+status: has code
 note: Neither repo is linked from the index docs.

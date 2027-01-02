@@ -7,4 +7,8 @@ teaches:
 - closest point on a segment in 3D
 sources:
 - IGME-RIT/physics-spherelineSeg3D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/closest.h: closest(V p, const Segment<V>& s)
+tests:
+- physics/tests/test_closest.cpp: closest_point_is_proven
+status: has code

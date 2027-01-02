@@ -8,4 +8,8 @@ teaches:
 - face normals and edge cross products as axes
 sources:
 - IGME-RIT/physics-SAT3DOBB-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/contacts3d.h: overlap(const Box3& a, const Box3& b)
+tests:
+- physics/tests/test_contacts3d.cpp: boxes3_agree_with_their_edges_and_the_way_out_works
+status: has code

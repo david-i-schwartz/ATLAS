@@ -7,4 +7,8 @@ teaches:
 - preventing tunnelling
 sources:
 - IGME-RIT/physics-AABB-AABB2D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/sweep2d.h: sweep(const Box& box, glm::vec2 v, const Box& wall, float dt)
+tests:
+- physics/tests/test_sweep2d.cpp: sweep_known_answers
+status: has code

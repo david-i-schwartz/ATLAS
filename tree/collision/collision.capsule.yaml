@@ -6,5 +6,9 @@ requires:
 teaches:
 - a segment with a radius as a collider
 sources: []
-status: todo
+code:
+- physics/include/atlas/physics/overlap3d.h: overlap(const Capsule3& a, const Capsule3& b)
+tests:
+- physics/tests/test_overlap3d.cpp: capsule_against_capsule
+status: has code
 note: 'Gap: no original.'

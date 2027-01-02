@@ -6,5 +6,9 @@ requires:
 teaches:
 - project constraints on positions directly
 sources: []
-status: todo
+code:
+- physics/include/atlas/physics/springs.h: stepFixedLengths(
+tests:
+- physics/tests/test_springs.cpp: fixed_lengths_make_a_pendulum
+status: has code
 note: 'Gap: no original.'

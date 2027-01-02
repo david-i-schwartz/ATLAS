@@ -8,4 +8,8 @@ teaches:
 - detect, find the contact, resolve, in 3D
 sources:
 - IGME-RIT/physics-3D-ConvexHullCollisionResolution-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/world3d.h: struct World3
+tests:
+- physics/tests/test_shapes3.cpp: capsules_and_hulls_rest_and_stack
+status: has code
