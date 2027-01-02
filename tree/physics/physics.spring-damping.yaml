@@ -8,5 +8,9 @@ teaches:
 - stiffness vs timestep
 sources:
 - IGME-RIT/physics-forceSpringWithDamping-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/springs.h: longestStep(
+tests:
+- physics/tests/test_springs.cpp: stiff_nets
+status: has code
 note: course/igme309/20_springs shows the explosion when k is too high for h.

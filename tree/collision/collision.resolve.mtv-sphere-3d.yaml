@@ -8,4 +8,8 @@ teaches:
 - MTV and decoupling in 3D
 sources:
 - IGME-RIT/physics-sphere-MTV-Decoupling-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/overlap3d.h: overlap(const Sphere& a, const Sphere& b)
+tests:
+- physics/tests/test_overlap3d.cpp: overlap3d_known_answers
+status: has code

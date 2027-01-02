@@ -7,4 +7,8 @@ teaches:
 - push apart by mass ratio
 sources:
 - IGME-RIT/physics-decouplingIntersectingObjects-ConvexHull-2D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/bounce2d.h: pushApart(Mover& a, Mover& b
+tests:
+- physics/tests/test_friction2d.cpp: friction_known_answers
+status: has code

@@ -8,4 +8,8 @@ teaches:
 - eight children per node
 sources:
 - IGME-RIT/graphics-glfw-octTree
-status: todo
+code:
+- physics/include/atlas/physics/pairs.h: octreePairs(
+tests:
+- physics/tests/test_pairs.cpp: all_ways_find_the_same_pairs_in_3d
+status: has code

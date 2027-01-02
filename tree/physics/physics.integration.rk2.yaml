@@ -8,5 +8,9 @@ teaches:
 - error order
 sources:
 - IGME-RIT/physics-RK2-Integrator-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/steps.h: stepMidpoint(
+tests:
+- physics/tests/test_steps.cpp: each_rule_has_its_order_of_accuracy
+status: has code
 note: 'The index moved RK2 to the extras doc: not recommended for game updates. Keep as a stepping stone to RK4.'

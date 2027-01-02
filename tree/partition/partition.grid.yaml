@@ -7,5 +7,9 @@ teaches:
 - hash a position to a cell
 - test only neighbouring cells
 sources: []
-status: todo
+code:
+- physics/include/atlas/physics/pairs.h: gridPairs(
+tests:
+- physics/tests/test_pairs.cpp: all_ways_find_the_same_pairs
+status: has code
 note: No original; course/igme309/23_broadphase and igme/quadtree.h.

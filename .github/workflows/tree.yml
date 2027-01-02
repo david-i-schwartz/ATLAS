@@ -2,9 +2,9 @@ name: Skill tree
 
 on:
   push:
-    paths: ["tree/**", "tools/tree_render.py", ".github/workflows/tree.yml"]
+    paths: ["tree/**", "tools/tree_render.py", "physics/**", ".github/workflows/tree.yml"]
   pull_request:
-    paths: ["tree/**", "tools/tree_render.py", ".github/workflows/tree.yml"]
+    paths: ["tree/**", "tools/tree_render.py", "physics/**", ".github/workflows/tree.yml"]
 
 jobs:
   check:

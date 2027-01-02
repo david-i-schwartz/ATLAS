@@ -10,5 +10,9 @@ teaches:
 - conservation of momentum
 sources:
 - IGME-RIT/physics-collisionResponse-2D-Linear-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/bounce2d.h: bounce(Mover& a, Mover& b
+tests:
+- physics/tests/test_bounce2d.cpp: momentum_is_kept_and_restitution_sets_the_parting_speed
+status: has code
 note: course/igme309/21_collision_response.

@@ -9,4 +9,8 @@ teaches:
 - the simplex loop
 sources:
 - IGME-RIT/physics-GJK-3D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/convex3d.h: closestConvex(const A& a
+tests:
+- physics/tests/test_convex3d.cpp: convex3d_matches_spheres_capsules_and_triangles
+status: has code

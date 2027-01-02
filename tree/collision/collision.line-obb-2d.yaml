@@ -8,4 +8,8 @@ teaches:
 - slab test in the box's frame
 sources:
 - IGME-RIT/physics-LineOBB-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/rays.h: cast(const Ray<glm::vec2>& ray, const Box& s)
+tests:
+- physics/tests/test_rays.cpp: rays_in_2d_agree_with_marching
+status: has code

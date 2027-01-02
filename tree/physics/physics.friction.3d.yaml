@@ -7,5 +7,9 @@ teaches:
 - friction on 3D contacts
 sources:
 - IGME-RIT/physics-3D-Friction-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/world3d.h: struct World3
+tests:
+- physics/tests/test_world3d.cpp: friction3_is_the_same_in_every_direction
+status: has code
 note: 'Index: builds upon Collision Resolution 3D.'

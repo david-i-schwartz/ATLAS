@@ -6,5 +6,9 @@ requires:
 teaches:
 - sorted intervals per axis
 sources: []
-status: todo
+code:
+- physics/include/atlas/physics/pairs.h: sweepPairs(
+tests:
+- physics/tests/test_pairs.cpp: all_ways_find_the_same_pairs
+status: has code
 note: 'Gap: no original.'

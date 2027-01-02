@@ -8,4 +8,8 @@ teaches:
 - symplectic behaviour
 sources:
 - IGME-RIT/physics-velocity-Verlet-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/steps.h: stepVerlet(
+tests:
+- physics/tests/test_steps.cpp: each_rule_has_its_order_of_accuracy
+status: has code

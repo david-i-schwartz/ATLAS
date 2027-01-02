@@ -6,5 +6,9 @@ requires:
 teaches:
 - a tree of bounding boxes over objects, not space
 sources: []
-status: todo
+code:
+- physics/include/atlas/physics/trees.h: class Tree
+tests:
+- physics/tests/test_trees.cpp: tree_finds_what_a_ray_hits_first
+status: has code
 note: 'Gap: no original.'

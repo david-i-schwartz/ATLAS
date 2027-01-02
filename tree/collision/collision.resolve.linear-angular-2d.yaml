@@ -10,4 +10,8 @@ teaches:
 - angular velocity change
 sources:
 - IGME-RIT/physics-collisionResponse-2D-LinearAndAngular-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/friction2d.h: collide(Body& a, Body& b
+tests:
+- physics/tests/test_friction2d.cpp: every_hit_keeps_the_laws
+status: has code

@@ -9,7 +9,7 @@ Generated from the files, never edited by hand:
 - [`INDEX.md`](INDEX.md): every lesson by area, with what it requires, teaches and came from, and a "ready to build" list (lessons whose requirements are all done).
 - [`graph.md`](graph.md): the picture, one Mermaid graph per area (GitHub renders it).
 
-Regenerate with `python3 tools/tree_render.py`. CI runs `python3 tools/tree_render.py --check`, which fails on a duplicate id, a requirement that does not exist, a cycle, a bad status, or a requirement that another requirement already implies.
+Regenerate with `python3 tools/tree_render.py`. CI runs `python3 tools/tree_render.py --check`, which fails on a duplicate id, a requirement that does not exist, a cycle, a bad status, a requirement that another requirement already implies, or code or a test that isn't where a lesson says it is.
 
 ## Format
 
@@ -23,7 +23,11 @@ teaches:
   - sum of radii in 3D
 sources:                            # original repositories this lesson came from
   - IGME-RIT/physics-sphereCollision-3D-VisualStudio
-status: todo                        # todo, in progress, in review or done
+code:                               # only when the library has it: the file, then text that is in it
+  - physics/include/atlas/physics/overlap3d.h: overlap(const Sphere& a, const Sphere& b)
+tests:                              # a test that uses that code
+  - physics/tests/test_overlap3d.cpp: overlap3d_known_answers
+status: has code                    # todo, has code, in progress, in review or done
 note: optional, one line            # a quirk of the originals, a gap, or where course/igme309 covers it
 ```
 
@@ -33,6 +37,8 @@ note: optional, one line            # a quirk of the originals, a gap, or where 
 - A lesson with no `requires` is a starting point.
 - A topic the original material never covered still gets a file, with empty `sources` and `status: todo`, so gaps show up in the tree (drawn dashed in `graph.md`).
 - Several originals that teach one idea become one lesson, listed under `sources`; the `note` says so.
+- `has code` means that the physics library has tested code for the lesson's main idea, by the method that the lesson teaches. It does not mean that the lesson is finished: it may have no README or example yet. The checker makes sure that the code, the test, and the link between them exist. Whether the code teaches the idea is a person's judgment.
+- A lesson stays `todo` when the library answers its question in another way. For example, `firstTouch` finds when a moving circle and a box touch, but not with the Minkowski sum that `collision.ccd.aabb-circle-2d` teaches.
 - A lesson's `status` moves to `done` only when it meets the five conditions in `CLAUDE.md`.
 
 ## How the physics part was built

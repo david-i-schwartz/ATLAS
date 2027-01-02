@@ -7,4 +7,8 @@ teaches:
 - first-order Newton-Euler update
 sources:
 - IGME-RIT/physics-firstOrderNewton-EulerLinear-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/steps.h: stepEuler(
+tests:
+- physics/tests/test_steps.cpp: each_rule_has_its_order_of_accuracy
+status: has code

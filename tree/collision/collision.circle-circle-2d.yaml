@@ -6,6 +6,10 @@ requires:
 teaches:
 - sum of radii
 sources: []
-status: todo
+code:
+- physics/include/atlas/physics/overlap2d.h: overlap(const Circle& a, const Circle& b)
+tests:
+- physics/tests/test_overlap2d.cpp: circles_known_answers
+status: has code
 note: No static circle-circle original; the continuous one is collision.ccd.circle-circle-2d. course/igme309/22_aabb_sat mode
   1.

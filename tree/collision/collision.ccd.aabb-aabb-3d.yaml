@@ -7,4 +7,8 @@ teaches:
 - preventing tunnelling in 3D
 sources:
 - IGME-RIT/physics-AABB-AABB3D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/moving.h: firstTouch(const A& a
+tests:
+- physics/tests/test_moving.cpp: first_touch_3d
+status: has code

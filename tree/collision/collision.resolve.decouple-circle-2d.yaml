@@ -8,4 +8,8 @@ teaches:
 - push apart before responding
 sources:
 - IGME-RIT/physics-decouplingIntersectingObjects-Circle-2D-VisualStudio
-status: todo
+code:
+- physics/include/atlas/physics/bounce2d.h: pushApart(Mover& a, Mover& b
+tests:
+- physics/tests/test_bounce2d.cpp: circles_with_one_center_come_apart
+status: has code
