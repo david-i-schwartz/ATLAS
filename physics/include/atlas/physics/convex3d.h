@@ -11,6 +11,7 @@
 #include "atlas/physics/convex2d.h"
 #include "atlas/physics/hull.h"
 #include "atlas/physics/overlap3d.h"
+#include <functional>
 
 namespace atlas { namespace physics {
 
@@ -81,23 +82,34 @@ template <class A, class B, class D> auto cornerAlong(const A& a, const B& b, D 
     return c;
 }
 
+// A short list that lives in place, so that making one asks for no memory. GJK never keeps more than four of anything.
+template <class T> struct Few {
+    std::array<T, 4> v{};
+    int n = 0;
+    void push_back(const T& x) { v[n++] = x; }
+    std::size_t size() const { return std::size_t(n); }
+    const T& operator[](std::size_t i) const { return v[i]; }
+    const T* begin() const { return v.data(); }
+    const T* end() const { return v.data() + n; }
+};
+
 // What GJK knows at the end: up to four corners of a - b, and how to mix them to get the point closest to the origin.
 template <class V> struct Nearest {
-    std::vector<Corner<V>> at;
-    std::vector<double> mix;                            // one for each corner. They are above 0 and add up to 1
+    Few<Corner<V>> at;
+    Few<double> mix;                                    // one for each corner. They are above 0 and add up to 1
     typename Twice<V>::type w{0.0};                     // that point
     double least = 0.0;                                 // a - b is at least this far from the origin
 };
 
 // The point closest to the origin on a point, a line, a triangle, or a solid with these corners. It tries every choice of
-// corners. For each one it solves for the closest point of the whole line or plane through them, which only counts if it
+// corners that uses the newest one: without it, nothing could be closer than before. For each choice it solves for the closest point of the whole line or plane through them, which only counts if it
 // is between them. The best of those is the answer, and the corners that it doesn't use are dropped.
 template <class V> void keepNearest(Nearest<V>& s) {
     using D = typename Twice<V>::type;
     const int n = int(s.at.size());
     Nearest<V> best;
     double bestLength = std::numeric_limits<double>::infinity();
-    for (int choice = 1; choice < 1 << n; ++choice) {
+    for (int choice = 1 << (n - 1); choice < 1 << n; ++choice) {
         int used[4] = {}, count = 0;
         for (int k = 0; k < n; ++k) if (choice >> k & 1) used[count++] = k;
         // The closest point is p0 + x1 e1 + x2 e2 + ..., and it is square to every edge e.
@@ -126,9 +138,8 @@ template <class V> void keepNearest(Nearest<V>& s) {
         double len = count == V::length() + 1 ? 0.0 : glm::length(w);           // all around it: the origin is inside
         if (!ok || len >= bestLength) continue;
         bestLength = len;
-        best.at.clear();
-        for (int i = 0; i < count; ++i) best.at.push_back(s.at[used[i]]);
-        best.mix.assign(mix, mix + count);
+        best.at.n = best.mix.n = 0;
+        for (int i = 0; i < count; ++i) { best.at.push_back(s.at[used[i]]); best.mix.push_back(mix[i]); }
         best.w = len > 0.0 ? w : D(0.0);
     }
     best.least = s.least;
@@ -136,21 +147,22 @@ template <class V> void keepNearest(Nearest<V>& s) {
 }
 
 // GJK: from the closest point so far, look toward the origin for a corner that is closer. When nothing reaches more than
-// a hair closer, that is the answer.
-template <class A, class B> auto nearest(const A& a, const B& b) {
+// a hair closer, that is the answer. If all you need to know is that they are more than `enough` apart, it can stop sooner.
+template <class A, class B> auto nearest(const A& a, const B& b, double enough = std::numeric_limits<double>::infinity()) {
     using V = decltype(center(a));
     using D = typename Twice<V>::type;
     Nearest<V> s;
     D start = D(center(a)) - D(center(b)), ahead(0.0);
     ahead[0] = 1.0;
-    s.at = { cornerAlong(a, b, glm::length(start) > TINY ? -start : ahead) };
-    s.mix = { 1.0 };
+    s.at.push_back(cornerAlong(a, b, glm::length(start) > TINY ? -start : ahead));
+    s.mix.push_back(1.0);
     s.w = s.at[0].w;
     for (int i = 0; i < 100; ++i) {
         double len = glm::length(s.w);
         if (len <= 1e-9) break;                                         // they meet
         Corner<V> c = cornerAlong(a, b, -s.w);
         s.least = std::max(s.least, glm::dot(c.w, s.w) / len);          // all of a - b is on the far side of this
+        if (s.least > enough) break;
         if (len - s.least <= 1e-6 * std::max(1.0, len)) break;
         Nearest<V> next = s;
         next.at.push_back(c);
@@ -184,9 +196,11 @@ template <class A, class B> std::vector<glm::dvec3> solid(const A& a, const B& b
     return p;
 }
 
-// EPA: push out the face nearest the origin, until it is on the outside of a - b.
+// EPA: push out the face nearest the origin, until it is on the outside of a - b. The faces wait in a heap, with the
+// nearest on top, so finding it does not mean looking at all of them.
 template <class A, class B> Hit3 epa3(const A& a, const B& b, const Nearest<glm::vec3>& s) {
     Skin skin;
+    skin.faces.reserve(64);
     skin.pts = solid(a, b, s);
     if (skin.pts.size() < 4) {                                          // flat: they can slide apart, with nothing to push out of
         glm::dvec3 n(0.0, 1.0, 0.0);
@@ -199,25 +213,40 @@ template <class A, class B> Hit3 epa3(const A& a, const B& b, const Nearest<glm:
     }
     skin.start(0, 1, 2, 3);
     Hit3 best{ glm::vec3(0.0f, 1.0f, 0.0f), std::numeric_limits<float>::infinity() };
+    std::vector<std::pair<double, int>> heap;
+    heap.reserve(64);
+    std::size_t added = 0;
     for (int i = 0; i < 200; ++i) {
-        int side = -1;
-        for (int k = 0; k < int(skin.faces.size()); ++k) {
-            const Skin::Face& f = skin.faces[k];
-            if (!f.gone && f.n != glm::dvec3(0.0) && (side < 0 || f.d < skin.faces[side].d)) side = k;
+        for (; added < skin.faces.size(); ++added) {
+            if (skin.faces[added].n == glm::dvec3(0.0)) continue;
+            heap.push_back({ skin.faces[added].d, int(added) });
+            std::push_heap(heap.begin(), heap.end(), std::greater<>());
         }
-        if (side < 0) break;
+        while (!heap.empty() && skin.faces[heap[0].second].gone) { std::pop_heap(heap.begin(), heap.end(), std::greater<>()); heap.pop_back(); }
+        if (heap.empty()) break;
+        const int side = heap[0].second;
+        const double nearBy = heap[0].first;
         glm::dvec3 n = skin.faces[side].n, w = cornerAlong(a, b, n).w;
         // Everything is behind w along n, so moving b this far is a true way out. Keep the shortest one.
         double out = glm::dot(w, n);
         if (out < double(best.depth)) best = { glm::vec3(n), float(out) };
-        if (double(best.depth) - skin.faces[side].d <= 1e-4) break;     // a curve is never exact, so 0.1 mm is close enough
-        if (out - skin.faces[side].d <= 1e-9) break;
+        if (double(best.depth) - nearBy <= 1e-4) break;                   // a curve is never exact, so 0.1 mm is close enough
+        if (out - nearBy <= 1e-9) break;
         skin.pts.push_back(w);
         skin.grow(int(skin.pts.size()) - 1, side, 1e-10);
     }
     best.depth = std::max(best.depth, 0.0f);
     return best;
 }
+
+// A ball is a point with a round coat, and a capsule is a line with one. bare(s) is the shape without its coat, and
+// coat(s) is how thick that was. Flat and thin things are what GJK and EPA are good at, and curves are what they are bad at.
+template <class S> const S& bare(const S& s) { return s; }
+template <class S> double coat(const S&) { return 0.0; }
+inline Segment<glm::vec3> bare(const Sphere& s) { return { s.c, s.c }; }
+inline double coat(const Sphere& s) { return double(s.r); }
+inline Segment<glm::vec3> bare(const Capsule3& s) { return core(s); }
+inline double coat(const Capsule3& s) { return double(s.r); }
 
 } // namespace detail
 
@@ -237,9 +266,18 @@ template <class A, class B> auto closestConvex(const A& a, const B& b) {
 // The Hit3 means the same as in contacts3d.h: moving b by n * depth separates them.
 template <class A, class B> std::enable_if_t<std::is_same<decltype(center(std::declval<A>())), glm::vec3>::value, std::optional<Hit3>>
 overlapConvex(const A& a, const B& b) {
-    detail::Nearest<glm::vec3> s = detail::nearest(a, b);
-    if (s.least > double(detail::TINY)) return std::nullopt;
-    return detail::epa3(a, b, s);
+    const auto& p = detail::bare(a);
+    const auto& q = detail::bare(b);
+    const double round = detail::coat(a) + detail::coat(b);
+    detail::Nearest<glm::vec3> s = detail::nearest(p, q, round + double(detail::TINY));
+    if (s.least > round + double(detail::TINY)) return std::nullopt;
+    // If only the coats overlap, GJK's answer is enough: the closest points give the way out, and it is exact. Any closer
+    // than 0.1 mm, and rounding blurs the direction.
+    const double gap = glm::length(s.w);
+    if (round > 0.0 && gap > 1e-4) return Hit3{ glm::vec3(-s.w / gap), float(std::max(round - gap, 0.0)) };
+    Hit3 hit = detail::epa3(p, q, s);
+    hit.depth += float(round);
+    return hit;
 }
 
 }} // namespace atlas::physics

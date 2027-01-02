@@ -33,7 +33,7 @@ Small C++ headers for game physics: C++17 and [glm](https://github.com/g-truc/gl
 | [`body3d.h`](include/atlas/physics/body3d.h) | `Body3`: a 3-D body that turns with a quaternion, and keeps its angular momentum as it tumbles |
 | [`contacts3d.h`](include/atlas/physics/contacts3d.h) | `overlap` and `contacts` for turned 3-D boxes, with all 15 directions of the gap test |
 | [`contacts_convex3d.h`](include/atlas/physics/contacts_convex3d.h) | `contacts`: where capsules, hulls, and boxes touch, in any pair |
-| [`convex3d.h`](include/atlas/physics/convex3d.h) | `closestConvex(a, b)`: the closest points of any two convex shapes, in 2-D or 3-D. `overlapConvex(a, b)` in 3-D, with GJK and EPA. It adds `Cylinder` and `Ellipsoid` |
+| [`convex3d.h`](include/atlas/physics/convex3d.h) | `closestConvex(a, b)`: the closest points of any two convex shapes, in 2-D or 3-D. `overlapConvex(a, b)` in 3-D, with GJK and EPA. Balls and capsules go in without their round coats, which makes them exact and hundreds of times quicker. It adds `Cylinder` and `Ellipsoid` |
 | [`hull.h`](include/atlas/physics/hull.h) | `hull(points)`: the smallest convex shape around some points, in 2-D or 3-D. `massOf(hull, mass)` finds its center of mass and inertia |
 | [`moving.h`](include/atlas/physics/moving.h) | `firstTouch`: when two convex shapes that move and turn first touch |
 | [`world3d.h`](include/atlas/physics/world3d.h) | `World3`: the same as `World`, for 3-D boxes, balls, capsules, and hulls |
