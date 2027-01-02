@@ -44,16 +44,18 @@ inline Polygon hull(std::vector<glm::vec2> pts) {
 namespace detail {
 
 // A closed skin of triangles that grows around new points. The hull and EPA (in convex3d.h) both use it.
+// Each face knows the three faces beside it, so nobody has to search the whole skin for a neighbor.
 struct Skin {
     struct Face {
         std::array<int, 3> at;                  // counterclockwise from outside
+        std::array<int, 3> beside;              // the face across the edge from at[e] to at[e + 1], or -1
         glm::dvec3 n;                           // unit vector out, or 0 if the face is too thin to have one
         double d;                               // dot(n, p) for its points
         bool gone = false;
-        std::vector<int> above;                 // for the hull: the points that are still outside of this face
     };
     std::vector<glm::dvec3> pts;
     std::vector<Face> faces;
+    std::vector<int> taken;                     // the faces that the last grow() took away
 
     double height(const Face& f, glm::dvec3 p) const { return glm::dot(f.n, p) - f.d; }
 
@@ -61,40 +63,51 @@ struct Skin {
         glm::dvec3 u = pts[b] - pts[a], v = pts[c] - pts[a], n = glm::cross(u, v);
         double len = glm::length(n);
         n = len > 1e-12 * glm::length(u) * glm::length(v) ? n / len : glm::dvec3(0.0);
-        faces.push_back({ { a, b, c }, n, glm::dot(n, pts[a]), false, {} });
+        faces.push_back({ { a, b, c }, { -1, -1, -1 }, n, glm::dot(n, pts[a]), false });
         return int(faces.size()) - 1;
     }
     void start(int a, int b, int c, int d) {    // four corners that are not in one plane, in any order
         if (glm::dot(glm::cross(pts[b] - pts[a], pts[c] - pts[a]), pts[d] - pts[a]) > 0.0) std::swap(b, c);
         addFace(a, b, c); addFace(a, d, b); addFace(b, d, c); addFace(c, d, a);
+        join(0);
     }
     // Takes away every face that point p can see, starting with face `seen`, and closes the hole with new faces that meet
-    // at p. It returns the faces that it took away. The new ones are at the end of the list.
-    std::vector<int> grow(int p, int seen, double hair) {
-        std::vector<int> taken{ seen };
+    // at p. The new ones are at the end of the list.
+    void grow(int p, int seen, double hair) {
+        taken.assign(1, seen);
         faces[seen].gone = true;
-        std::vector<std::array<int, 2>> rim;
+        rim.clear();
         for (std::size_t k = 0; k < taken.size(); ++k) {
-            std::array<int, 3> at = faces[taken[k]].at;
+            const Face f = faces[taken[k]];
             for (int e = 0; e < 3; ++e) {
-                int a = at[e], b = at[(e + 1) % 3], next = beside(b, a);
-                if (next < 0) continue;                         // that one is gone already
+                int next = f.beside[e];
+                if (next < 0 || faces[next].gone) continue;
                 if (height(faces[next], pts[p]) > hair) { faces[next].gone = true; taken.push_back(next); }
-                else rim.push_back({ a, b });
+                else rim.push_back({ f.at[e], f.at[(e + 1) % 3], next });
             }
         }
-        for (std::array<int, 2> e : rim) if (beside(e[1], e[0]) >= 0) addFace(e[0], e[1], p);
-        return taken;
+        const int first = int(faces.size());
+        for (const std::array<int, 3>& r : rim) {
+            if (faces[r[2]].gone) continue;                     // it went later, by another way around
+            int f = addFace(r[0], r[1], p);
+            faces[f].beside[0] = r[2];
+            Face& out = faces[r[2]];
+            for (int e = 0; e < 3; ++e) if (out.at[e] == r[1] && out.at[(e + 1) % 3] == r[0]) out.beside[e] = f;
+        }
+        join(first);
     }
 
 private:
-    int beside(int a, int b) const {            // the face that has the edge from a to b
-        for (int k = int(faces.size()) - 1; k >= 0; --k) {
-            if (faces[k].gone) continue;
-            const std::array<int, 3>& t = faces[k].at;
-            for (int e = 0; e < 3; ++e) if (t[e] == a && t[(e + 1) % 3] == b) return k;
+    std::vector<std::array<int, 3>> rim;        // the edges of the hole, and the face outside of each
+
+    void join(int first) {                      // finds the neighbors that the faces from `first` on have among themselves
+        const int count = int(faces.size());
+        for (int i = first; i < count; ++i) for (int e = 0; e < 3; ++e) {
+            if (faces[i].beside[e] >= 0) continue;
+            int a = faces[i].at[e], b = faces[i].at[(e + 1) % 3];
+            for (int j = i + 1; j < count; ++j) for (int g = 0; g < 3; ++g)
+                if (faces[i].beside[e] < 0 && faces[j].beside[g] < 0 && faces[j].at[g] == b && faces[j].at[(g + 1) % 3] == a) { faces[i].beside[e] = j; faces[j].beside[g] = i; }
         }
-        return -1;
     }
 };
 
@@ -133,18 +146,20 @@ inline Hull hull(const std::vector<glm::vec3>& points) {
     skin.start(a, b, c, d);
 
     // Each point outside waits at one face that it is above.
+    std::vector<std::vector<int>> above(skin.faces.size());
     auto wait = [&](int p, std::size_t from) {
         for (std::size_t f = from; f < skin.faces.size(); ++f)
-            if (!skin.faces[f].gone && skin.height(skin.faces[f], pts[p]) > hair) { skin.faces[f].above.push_back(p); return; }
+            if (!skin.faces[f].gone && skin.height(skin.faces[f], pts[p]) > hair) { above[f].push_back(p); return; }
     };
     for (int p = 0; p < count; ++p) wait(p, 0);
     for (std::size_t f = 0; f < skin.faces.size(); ++f) {
-        if (skin.faces[f].gone || skin.faces[f].above.empty()) continue;
-        const std::vector<int>& above = skin.faces[f].above;
-        int p = *std::max_element(above.begin(), above.end(), [&](int i, int j) { return skin.height(skin.faces[f], pts[i]) < skin.height(skin.faces[f], pts[j]); });
+        if (skin.faces[f].gone || above[f].empty()) continue;
+        int p = *std::max_element(above[f].begin(), above[f].end(), [&](int i, int j) { return skin.height(skin.faces[f], pts[i]) < skin.height(skin.faces[f], pts[j]); });
         std::size_t before = skin.faces.size();
-        for (int t : skin.grow(p, int(f), hair)) {
-            std::vector<int> left = std::move(skin.faces[t].above);
+        skin.grow(p, int(f), hair);
+        above.resize(skin.faces.size());
+        for (int t : skin.taken) {
+            std::vector<int> left = std::move(above[t]);
             for (int q : left) if (q != p) wait(q, before);
         }
     }

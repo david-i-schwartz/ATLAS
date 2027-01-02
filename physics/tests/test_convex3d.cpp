@@ -102,6 +102,35 @@ TEST_CASE(convex3d_matches_spheres_capsules_and_triangles) {
     }
 }
 
+// The library knows that a ball is a point with a coat, and a capsule a line with one. Plain hides that, so GJK and EPA must
+// work from the curve itself. Both ways must agree, and the one that knows must be exact.
+namespace {
+template <class S> struct Plain { S s; };
+template <class S> vec3 center(const Plain<S>& p) { return atlas::physics::center(p.s); }
+template <class S> vec3 farthest(const Plain<S>& p, vec3 d) { return atlas::physics::farthest(p.s, d); }
+}
+TEST_CASE(convex3d_round_coats) {
+    Random r;
+    int meet = 0;
+    for (int i = 0; i < 1500; ++i) {
+        Sphere a = anySphere(r), b = anySphere(r);
+        b.c = a.c + (b.c - a.c) * 0.4f;
+        float want = a.r + b.r - glm::length(b.c - a.c);
+        std::optional<Hit3> hit = overlapConvex(a, b), plain = overlapConvex(Plain<Sphere>{ a }, Plain<Sphere>{ b });
+        if (std::abs(want) > 1e-4f) CHECK(bool(hit) == (want > 0.0f) && bool(plain) == (want > 0.0f));
+        if (!hit || !plain || want < 1e-4f) continue;
+        ++meet;
+        CHECK(std::abs(hit->depth - want) < 2e-6f && std::abs(plain->depth - want) < 1.1e-4f);
+        if (glm::length(b.c - a.c) > 0.01f) CHECK(glm::length(hit->n - glm::normalize(b.c - a.c)) < 1e-4f);
+        Capsule3 p = anyCapsule(r), q = anyCapsule(r);
+        hit = overlapConvex(p, q);
+        plain = overlapConvex(Plain<Capsule3>{ p }, Plain<Capsule3>{ q });
+        if (hit && plain) CHECK(std::abs(hit->depth - plain->depth) < 2.1e-4f);
+        else CHECK((hit ? hit->depth : plain ? plain->depth : 0.0f) < 1e-4f);
+    }
+    CHECK(meet > 200);
+}
+
 TEST_CASE(closest_convex_in_2d) {
     Random r;
     int apart = 0;
